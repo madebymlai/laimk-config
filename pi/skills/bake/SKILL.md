@@ -9,7 +9,7 @@ disable-model-invocation: true
 Take a task from conversation context, a prompt, a handoff file, or a `beads` id to verified, reviewed, landed code.
 
 1. **Settle open choices.** Verify that target behavior and testing **seams** are clear. When a choice that changes behavior, data, or interfaces is genuinely open, settle it with the user before editing code.
-2. **Branch in a worktree.** Create a topic branch from the currently checked-out branch (or the base branch named in the repo's `AGENTS.md`) in its own git worktree and work there, keeping the main checkout untouched.
+2. **Branch in a worktree.** Create a topic branch from the currently checked-out branch in its own git worktree and work there, keeping the main checkout untouched.
 3. **Size and build.** Judge whether one clean window holds the change or whether **context isolation** earns its coordination cost.
    - **Single window:** Implement with `tdd` inside the topic worktree — directly when this session is fresh, or via a single fresh worker with that worktree as its `cwd` when prior discussion would cause **context rot**.
    - **Multiple windows:** When work exceeds one clean window, splits into independent **vertical slices**, or requires an **expand–contract** **wide refactor**, read [`SLICING.md`](SLICING.md) and run the **frontier**.
