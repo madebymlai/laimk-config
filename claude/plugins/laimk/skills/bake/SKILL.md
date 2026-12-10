@@ -1,0 +1,17 @@
+---
+name: bake
+description: Take a task from intent to verified, independently reviewed, landed code.
+disable-model-invocation: true
+---
+
+# Bake
+
+Take a task from conversation context, a prompt, or a `beads` id to verified, reviewed, landed code.
+
+1. **Settle open choices.** Verify that target behavior and testing **seams** are clear. When a choice that changes behavior, data, or interfaces is genuinely open, settle it with the user before editing code.
+2. **Branch in a worktree.** Create a topic branch from the currently checked-out branch (or the base branch named in the repo's `AGENTS.md`) in its own git worktree and work there, keeping the main checkout untouched.
+3. **Size and build.** Judge whether one clean window holds the change or whether **context isolation** earns its coordination cost.
+   - **Single window:** Implement with `tdd` inside the topic worktree — directly when this session is fresh, or via a single fresh `laimk:worker` pointed at that worktree when prior discussion would cause **context rot**.
+   - **Multiple windows:** When work exceeds one clean window, splits into independent **vertical slices**, or requires an **expand–contract** **wide refactor**, read [`SLICING.md`](SLICING.md) and run the **frontier**.
+4. **Verify and review.** Run all checks until green in the topic worktree. For non-trivial changes (logic, state, interfaces, or multi-slice work), dispatch a fresh `laimk:reviewer` with `base..HEAD` and the stated intent, letting it pull the diff itself; triage findings into a **closed docket** (`FIX` / `WONTFIX`), resolve `FIX` items in one pass, and re-run `laimk:reviewer` until clean. Skip review for straightforward fixes and note the skip in your report.
+5. **Land and clean up.** Follow the repository's landing flow: check the repo's `AGENTS.md` first; when the repo uses pull requests (stated in `AGENTS.md`, shown by PR merges in recent `git log`, or enforced by branch protection), push the topic branch from its worktree and open a PR; otherwise merge the topic branch locally into the base branch from the main checkout, leaving the push to the user. Remove temporary worktrees and delete merged or pushed topic branches, close ephemeral `beads` items created for the run, and report what landed, what ran green, and what the reviewer caught.

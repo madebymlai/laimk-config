@@ -1,7 +1,7 @@
 {
   "name": "laimk",
-  "version": "0.1.14",
-  "description": "Skills and subagents ported from laimk: tdd, diagnosing-bugs, codebase-design, to-spec/to-tickets/land-epic workflow, and scout/worker/reviewer/designer/researcher agents.",
+  "version": "0.1.15",
+  "description": "Skills and subagents ported from laimk: tdd, diagnosing-bugs, prep/bake workflow, and scout/worker/reviewer/designer/researcher agents.",
   "author": {
     "name": "laimk"
   }

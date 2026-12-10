@@ -79,7 +79,7 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 
 Which phrasing you pick decides more than how hard the task is: phrasing tracks whether an instruction gets followed more closely than task difficulty or instruction complexity do. Two wordings that mean the same thing are not interchangeable, and the spread between the best and the worst of them is wide.
 
-You cannot choose between them from the inside. Confidence in a phrasing does not predict whether it survives, and the fragility belongs to the phrasing rather than to the model, so the wording that arrives first is a draft rather than a finding. The term you want usually already exists, load-bearing, in somebody's writing about the same failure. Go and get it.
+You cannot choose between them from the inside. Confidence in a phrasing does not predict whether it survives, and the fragility belongs to the phrasing rather than to the model, so the wording that arrives first is a draft rather than a finding. The term you want usually already exists, doing real work in somebody's writing about the same failure. Go and get it.
 
 Search wide before you search narrow. Describe the page you want rather than listing keywords, and leave out the names of the sources you expect to find: naming them turns the search into a confirmation of what you already believed, and hands back a corpus you pre-filtered. Let the wide pass tell you which vocabulary exists, then narrow onto the term that keeps recurring.
 

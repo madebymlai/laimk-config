@@ -80,7 +80,7 @@ export function refuseSpawn(request: SpawnRequest, env: SpawnEnvironment): Spawn
  * The refusal as the orchestrator sees it: `text` is what it reads, `error` is
  * the stable slug recorded in the tool result's details.
  *
- * The explicit return type is load-bearing, not decoration. Without it an
+ * The explicit return type enforces exhaustiveness here, not decoration. Without it an
  * unhandled variant infers `| undefined`, which still fails the build — but at
  * whichever call site destructures the result (TS2339), not here. Annotating
  * keeps the error on the switch that is actually missing a case.

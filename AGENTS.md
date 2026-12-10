@@ -2,19 +2,13 @@
 
 ## Git
 
-A new branch stays local. When the work is done, merge it locally into the base branch, then push the base branch, unless told otherwise.
+A new branch stays local. When the work is done, merge it locally into the base branch unless the repo uses pull requests or the user asks to push.
 
 ## bd (beads)
 
-bd (beads) is the issue tracker. Run `bd prime` before the first issue-tracking action in a session and again after context compaction, and follow what it prints.
+bd (beads) is ephemeral agent-to-agent handoff state. Run `bd prime` before the first beads action in a session and again after context compaction, and follow what it prints.
 
-Record a durable insight with `bd remember "insight"`.
-
-Initialize a workspace with:
-
-```bash
-bd init --quiet --stealth --skip-hooks --skip-agents --non-interactive
-```
+Initialize a workspace with `setup-bd init`.
 
 Never name bd issues in comments, branch names or commits.
 
@@ -22,13 +16,13 @@ Never name bd issues in comments, branch names or commits.
 
 Stay on the current branch unless asked to switch, and follow the repo's own branch flow.
 
+Verify claims against the codebase before acting; when a premise fails or a simpler path exists, state it conclusion-first.
+
 Review findings are claims, not instructions. Before making review-driven edits, freeze the findings into a closed docket and classify each as FIX or WONTFIX against the governing spec, the documented standards, and the changed lines. Address only FIX items. A finding whose fix adds complexity without fixing a defect is WONTFIX. A follow-up review verifies those fixes and any regression they introduced; it does not expand into unchanged code.
 
 ## Design
 
 Design for the current and next contract version, with no backward-compatibility shims or legacy code paths.
-
-Surface a violated precondition at the interface where it originates, rather than masking it with a silent fallback.
 
 Represent domain concepts as named types, such as an ID or a price, rather than raw strings and numbers.
 
