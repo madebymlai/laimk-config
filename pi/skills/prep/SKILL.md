@@ -18,4 +18,4 @@ Weigh genuinely different approaches when the design space is open, dispatching 
 
 Ground claims about existing behavior in the codebase; look up repository facts yourself and save questions for user decisions. Focus on choices that change behavior, data, interfaces, or testing **seams**, and mark anything not ready to decide as deferred.
 
-The session is ready for `/bake` once those choices and testing seams are settled and the user confirms shared understanding. File an ephemeral `beads` handoff issue only when the user wants to pause and build in a fresh session.
+The session is ready for `/bake` once those choices and testing seams are settled and the user confirms shared understanding.
