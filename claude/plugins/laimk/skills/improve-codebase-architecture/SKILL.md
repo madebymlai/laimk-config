@@ -29,7 +29,7 @@ Send a `laimk:scout` subagent to trace the scoped seams, locating definitions, c
 - Weak contracts: casts, unnecessary optionality, or silent fallbacks papering over unclear invariants, or non-atomic multi-step flows that can leave partial state.
 - Test friction: pure helpers extracted solely for unit testing while real bugs hide in caller wiring, or code that cannot be tested cleanly through its external interface.
 
-Apply a strict materiality gate before accepting any candidate. Re-open the cited callers and tests to confirm no caller relies on the behavior you plan to change, and verify the proposal spends complexity well: the new structure must delete more complexity (branches, modes, wrappers, leaked invariants) than it adds. Reject candidates that merely relocate complexity, optimize for file line count, chase style, or introduce speculative abstractions where boring direct code is clearer.
+Be ambitious: look for reframings that make whole branches, modes, or layers unnecessary rather than better organized. Apply a strict materiality gate before accepting any candidate. Re-open the cited callers and tests to confirm no caller relies on the behavior you plan to change, and verify the proposal spends complexity well: the new structure must delete more complexity (branches, modes, wrappers, leaked invariants) than it adds. Reject candidates that merely relocate complexity, optimize for file line count, chase style, or introduce speculative abstractions where boring direct code is clearer.
 
 Gate: at most 3 to 5 verified, high-conviction candidates ranked by leverage (or report explicitly that nothing cleared the materiality bar and stop).
 
