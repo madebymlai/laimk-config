@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then prep whichever one you pick.
+description: Scan a codebase for high-leverage deepening opportunities and present verified candidates as a visual HTML report.
 disable-model-invocation: true
 ---
 
@@ -37,8 +37,4 @@ Gate: at most 3 to 5 verified, high-conviction candidates ranked by leverage (or
 
 Read [HTML-REPORT.md](HTML-REPORT.md) and render the verified candidates as a self-contained HTML file in the OS temp directory (`$TMPDIR`, falling back to `/tmp` or `%TEMP%` on Windows) at `<tmpdir>/architecture-review-<timestamp>.html` so nothing lands in the repo. Open it for the user (`xdg-open`, `open`, or `start`) and print the absolute path.
 
-Stop after writing and opening the report; hold interface proposals until the user picks a candidate, then ask: "Which of these would you like to explore?"
-
-### 4. Prep loop
-
-Once the user picks a candidate, read [`../prep/SKILL.md`](../prep/SKILL.md) and work through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive. Pass [DEEPENING.md](DEEPENING.md) vocabulary and the dependency category if `prep` dispatches `designer`.
+Stop after writing and opening the report; hold interface proposals for `/prep` once the user picks a candidate.
