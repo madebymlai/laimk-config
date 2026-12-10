@@ -58,6 +58,4 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Prep loop
 
-Once the user picks a candidate, read the `prep` skill and work through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive.
-
-- Want to explore alternative interfaces for the deepened module? Dispatch parallel `laimk:designer` subagents under genuinely different constraints (passing [DEEPENING.md](DEEPENING.md) vocabulary and dependency category) and compare them on depth, locality, and seam placement.
+Once the user picks a candidate, read the `prep` skill and work through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive. Pass [DEEPENING.md](DEEPENING.md) vocabulary and the dependency category if `prep` dispatches `laimk:designer`.
