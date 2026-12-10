@@ -1,18 +1,62 @@
 # laimk-config
 
-Personal agent configuration, one directory per tool:
+Personal monorepo for agentic software engineering workflows, mirrored across **Claude Code**, **Antigravity**, and **Pi** (plus **Beads** for multi-window slicing).
 
-- [`claude/`](claude/README.md): Claude Code settings, status line, and the `laimk` plugin.
-- [`pi/`](pi/README.md): pi extensions, skills, and theme ([setup](pi/SETUP.md)).
+Built for daily personal use and kept opinionated as models improve, with everything free to use, fork, or cherry-pick if any piece fits your own setup.
+
+Companion monorepo: [laimk-teach](https://github.com/madebymlai/laimk-teach) (single-subject Obsidian study vaults taught by the same three agents).
+
+## Philosophy
+
+As models get smarter, agent workflows should get simpler. Instead of heavy multi-stage pipelines and permanent spec documents, this setup splits engineering work into two user-invoked phases (`prep` and `bake`), backed by a small set of sharp model-invoked skills and five focused subagents.
+
+## Core workflow
+
+1. **`/prep`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when a seam is costly to get wrong, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
+2. **`/bake`** takes a brief from chat, a prompt, a handoff file, or a `beads` id to verified, reviewed, landed code inside an isolated git worktree:
+   - Single clean window: implements using the `tdd` skill, directly when the session is fresh or via a fresh `worker` subagent when prior discussion would cause context rot.
+   - Multiple windows: slices larger work into independent vertical slices tracked in `beads` (`bake/SLICING.md`) and integrates waves onto the topic branch.
+   - Verification and review: runs checks green, dispatches a fresh `reviewer` over `base..HEAD` for non-trivial changes, triages findings into a closed `FIX` / `WONTFIX` docket, and lands via PR or local merge depending on the repository's flow.
+
+## Skills and subagents
+
+All three tool directories ship the same 8 skills:
+
+- **User-invoked:** `prep`, `bake` (+ `SLICING.md`), `handoff` (write a fresh-session handoff file outside the workspace), `improve-codebase-architecture` (identify shallow modules and propose deepening refactors).
+- **Model-invoked:** `tdd` (test-first at agreed seams with non-laundered expectations), `diagnosing-bugs` (tight red loop, minimal repro, falsifiable hypotheses, mechanism gate before edits), `prototype` (throwaway code to answer a design or UI question), `writing-for-agents` (context pointers, leading words, and pruning no-ops).
+
+Claude Code and Antigravity ship the same 5 subagents (with Pi providing subagent support via its extension):
+
+- `scout`: fast read-only codebase recon.
+- `worker`: end-to-end TDD implementation inside a brief.
+- `reviewer`: read-only defect review returning concrete triggering inputs or states.
+- `designer`: interface and system design proposals with real trade-offs.
+- `researcher`: sourced web research for questions the repo cannot answer.
+
+## Layout
+
+One directory per tool, plus shared baseline rules and Beads tooling:
+
+- [`claude/`](claude/README.md): Claude Code settings, Catppuccin Mocha Powerline status line, and the `laimk` plugin.
 - [`antigravity/`](antigravity/README.md): Antigravity settings, status line, and the `laimk` plugin.
-- [`beads/`](beads/setup-bd.sh): global `PRIME.md` with epic/task templates and `setup-bd` workspace initializer.
+- [`pi/`](pi/README.md): Pi extensions (Powerline footer, subagents, background terminals, `fd`/`rg`, ask-user, Firecrawl), skills, and theme ([setup](pi/SETUP.md)).
+- [`beads/`](beads/setup-bd.sh): Global `PRIME.md` and `setup-bd` initializer for ephemeral multi-slice work.
+- [`AGENTS.md`](AGENTS.md): Shared rules for git flow, review triage, domain types, and complexity.
 
-## Install
+## Install or borrow pieces
+
+Clone the repo and follow the guide for the tool you use:
 
 ```sh
 git clone https://github.com/madebymlai/laimk-config ~/git/laimk-config
 ```
 
-Then follow each tool's guide: [Claude Code](claude/README.md), [pi](pi/SETUP.md), [Antigravity](antigravity/README.md). The installers point the tools at this checkout, so keep it in place, or rerun them after moving it. Claude Code can also take the plugin alone from GitHub, without a checkout.
+- [Claude Code](claude/README.md): install the plugin alone straight from GitHub without a checkout (`/plugin marketplace add madebymlai/laimk-config`, then `/plugin install laimk@laimk-config`), install only the status line, or run `./setup-settings.sh`.
+- [Antigravity](antigravity/README.md): install only the status line (`./setup-statusline.sh`) or the full setup (`./setup-settings.sh`).
+- [Pi](pi/SETUP.md): run `./setup-settings.sh` (pass `--deps` to install extension dependencies).
 
-The three carry the same skills and scout, worker, reviewer, designer and researcher agents, each adapted to its tool. A change to one usually belongs in all three.
+Note: the full `setup-settings.sh` scripts merge personal defaults, including permissive auto-approval settings. If you are adopting parts of this repo, read each tool's README first or cherry-pick just the plugin, status line, or individual skills.
+
+## License
+
+Released under the [MIT License](LICENSE). Use it as-is, fork it, or lift individual skills, agents, or scripts into your own setup.
