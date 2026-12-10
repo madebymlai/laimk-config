@@ -1,6 +1,6 @@
 ---
 name: prep
-description: Challenge assumptions, weigh designs, and settle seams before /bake.
+description: Think through a problem, weigh designs, and settle seams before /bake.
 disable-model-invocation: true
 ---
 
