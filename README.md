@@ -12,7 +12,7 @@ As models get smarter, agent workflows should get simpler. Instead of heavy mult
 
 ## Core workflow
 
-1. **`/prep`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when a seam is costly to get wrong, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
+1. **`/prep`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when an interface, flow, or system design is costly to reverse, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
 2. **`/bake`** takes a brief from chat, a prompt, a handoff file, or a `beads` id to verified, reviewed, landed code inside an isolated git worktree:
    - Single clean window: implements using the `tdd` skill, directly when the session is fresh or via a fresh `worker` subagent when prior discussion would cause context rot.
    - Multiple windows: slices larger work into independent vertical slices tracked in `beads` (`bake/SLICING.md`) and integrates waves onto the topic branch.
