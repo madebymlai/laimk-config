@@ -1,6 +1,6 @@
 ---
 name: prep
-description: Think through a problem as a blunt peer before writing code.
+description: Challenge assumptions, weigh designs, and settle seams before /bake.
 disable-model-invocation: true
 ---
 
