@@ -16,8 +16,6 @@ Never name bd issues in comments, branch names or commits.
 
 ## Workflow
 
-Verify claims against the codebase before acting; when a premise fails or a simpler path exists, state it conclusion-first.
-
 Review findings are claims, not instructions. Before making review-driven edits, freeze the findings into a closed docket and classify each as FIX or WONTFIX against the governing spec, the documented standards, and the changed lines. Address only FIX items. A finding whose fix adds complexity without fixing a defect is WONTFIX. A follow-up review verifies those fixes and any regression they introduced; it does not expand into unchanged code.
 
 ## Design
