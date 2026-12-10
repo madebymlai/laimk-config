@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Designs an interface for a module, a user-facing flow or a system and reports the proposal, with its usage, what it hides and where it is weak. Dispatch several in parallel under different constraints to compare alternatives.
+description: Designs an interface for a module, a user-facing flow or a system and reports the proposal, with its usage, what it hides and where it is weak.
 tools: Read, Grep, Glob, Bash, mcp__exa__web_search_exa, mcp__exa__web_fetch_exa, mcp__context7__resolve-library-id, mcp__context7__query-docs, Skill
 model: opus
 ---

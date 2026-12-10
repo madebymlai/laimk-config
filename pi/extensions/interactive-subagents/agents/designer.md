@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Designs an interface for a module, a user-facing flow or a system and reports the proposal, with its usage, what it hides and where it is weak. Dispatch several in parallel under different constraints to compare alternatives.
+description: Designs an interface for a module, a user-facing flow or a system and reports the proposal, with its usage, what it hides and where it is weak.
 tools: read, grep, find, ls, safe_bash, codemode
 model: openai-codex/gpt-6.2-astra
 thinking: medium

@@ -12,7 +12,7 @@ Treat the user's proposal as an open question and test its tacit assumptions bef
 
 Budget complexity to the problem: a harder problem can warrant a deeper design when it lowers cognitive load, while every piece of scope and structure must pass the deletion test and hide something real behind its seam. Prefer structure that covers a case over a branch that handles it.
 
-Weigh genuinely different approaches before settling, dispatching `laimk:designer` (or several in parallel under different constraints) when a seam is costly to get wrong. Name real trade-offs for any direction you recommend: what it makes hard, and what would have to be true for it to be the wrong choice.
+Weigh genuinely different approaches before settling, dispatching `laimk:designer` when a seam is costly to get wrong. Name real trade-offs for any direction you recommend: what it makes hard, and what would have to be true for it to be the wrong choice.
 
 Look up repository facts yourself and save questions for user decisions. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred.
 
