@@ -1,20 +1,19 @@
 # Setup
 
-Install the dependencies in the checkout's `pi/` directory, then copy it or link it into `~/.pi/agent`:
+Requires Bash and `jq`. Run from `pi/` (pass `--deps` on a fresh clone to run `npm install` in `pi/` and `extensions/*/`):
 
 ```sh
 cd ~/git/laimk-config/pi
-for d in . extensions/*/; do [ -f "$d/package.json" ] && npm install --prefix "$d"; done
+./setup-settings.sh --deps
 ```
 
-- **Link** (edits in the checkout apply on the next `/reload`), from `pi/`:
+`./setup-settings.sh` is repeat-safe and:
 
-  ```sh
-  mkdir -p ~/.pi/agent/extensions ~/.pi/agent/skills ~/.pi/agent/themes
-  for p in extensions/* skills/* themes/*; do ln -sfn "$PWD/$p" ~/.pi/agent/$p; done
-  ```
+- Links `extensions/*`, `skills/*`, and `themes/*` into `~/.pi/agent/` (pruning stale symlinks that pointed into this checkout; edits apply on the next `/reload`).
+- Merges personal defaults (`theme`, `defaultProvider`, `defaultModel`, `defaultThinkingLevel`, `packages`, `defaultProjectTrust`, `defaultTools`, `enabledModels`) into `~/.pi/agent/settings.json` while keeping other keys intact.
+- Links global `beads` config (`~/.config/beads/PRIME.md` and `~/.local/bin/setup-bd`) via `../beads/setup-bd.sh`.
 
-- **Copy** (a snapshot; copy again after pulling): `cp -a ~/git/laimk-config/pi/. ~/.pi/agent/`
+For a snapshot instead of symlinks: `cp -a ~/git/laimk-config/pi/. ~/.pi/agent/`.
 
 ## Firecrawl
 
@@ -32,17 +31,14 @@ NOTE: if you are an agent, at this step ask the user if they want to use firecra
 
 The `file-search` extension registers `fd` and `rg` as model tools. No setup is normally needed: at startup it silently uses a system-installed `fd` (or `fdfind` on Debian/Ubuntu) and `rg` when available, or an existing fallback binary in `~/.pi/agent/bin/`. Only when neither exists does it download an official release binary (macOS/Linux, arm64/x64, over HTTPS) into `~/.pi/agent/bin/` and show a one-time notification. If your platform is unsupported, install `fd` and `rg` with your package manager and restart pi.
 
-## Theme
+## Verify
 
-Add the included theme to `~/.pi/agent/settings.json` while keeping your existing settings:
-
-```json
-{
-  "theme": "github-dark-default"
-}
+```sh
+python3 -B -m unittest discover -s tests -v
+bash -n setup-settings.sh
 ```
 
-Pi will load the extensions, skills, and theme from their directories the next time it starts.
+Tests run the installer against a temporary `HOME`; they do not modify your pi configuration.
 
 ## Single-row footer
 

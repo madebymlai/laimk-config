@@ -87,6 +87,8 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(installed["hooks"], hooks)
         self.assertEqual(installed["env"]["KEEP_ME"], "yes")
         self.assertEqual(installed["model"], "opus")
+        self.assertEqual((self.home / ".config" / "beads" / "PRIME.md").resolve(), ROOT.parent / "beads" / "PRIME.md")
+        self.assertEqual((self.home / ".local" / "bin" / "setup-bd").resolve(), ROOT.parent / "beads" / "setup-bd.sh")
         self.install(ROOT / "setup-settings.sh")
         self.assertEqual(settings.read_bytes(), first)
 

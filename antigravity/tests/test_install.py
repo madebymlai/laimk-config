@@ -104,6 +104,8 @@ class InstallerTests(unittest.TestCase):
         link = self.config / "plugins" / "laimk"
         self.assertEqual(link.resolve(), ROOT / "plugins" / "laimk")
         self.assertTrue((link / "plugin.json").is_file())
+        self.assertEqual((self.home / ".config" / "beads" / "PRIME.md").resolve(), ROOT.parent / "beads" / "PRIME.md")
+        self.assertEqual((self.home / ".local" / "bin" / "setup-bd").resolve(), ROOT.parent / "beads" / "setup-bd.sh")
 
         self.install(ROOT / "setup-settings.sh")
         for path, content in snapshot.items():

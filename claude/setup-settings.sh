@@ -75,3 +75,5 @@ jq --argjson ours "$ours" --arg root "$(dirname "$repo")" '
 mv "$tmp" "$settings"
 
 echo "setup-settings: merged into $settings"
+
+"$(dirname "$repo")/beads/setup-bd.sh"

@@ -80,3 +80,5 @@ fi
 mkdir -p "$config_dir/plugins"
 ln -sfn "$repo/plugins/laimk" "$link"
 echo "setup-settings: linked $link -> $repo/plugins/laimk"
+
+"$(dirname "$repo")/beads/setup-bd.sh"
