@@ -1,6 +1,6 @@
 # Multi-Window Slicing
 
-Use when **context isolation** beats a single window. Cut along context into the fewest self-contained **vertical slices** (**tracer bullets**), each verifiable end to end in one fresh window. For a **wide refactor** whose **blast radius** breaks call sites repo-wide, sequence it as **expand–contract** (add the new form beside the old, migrate call sites in green batches, remove the old form once unused).
+Use when **context isolation** beats a single window. Cut along context into the fewest self-contained **vertical slices** (**tracer bullets**), each verifiable end to end in one fresh window. When a repo-wide change cannot stay green slice by slice, sequence it as **expand-contract** (add the new form beside the old, migrate call sites in green batches, remove the old form once unused).
 
 1. **Track the graph.** File a `beads` epic as a container, create one child task per slice with its acceptance criteria, and wire blocking edges with `bd dep add`.
 2. **Explore once.** When slices share unfamiliar groundwork, dispatch one `laimk:scout` to write notes outside the repository so workers skip redundant discovery.
