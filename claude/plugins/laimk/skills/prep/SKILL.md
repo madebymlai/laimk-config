@@ -14,6 +14,6 @@ Budget complexity to the problem: a harder problem can warrant a deeper design w
 
 Weigh genuinely different approaches before settling, dispatching `laimk:designer` with a neutral brief covering only the problem, constraints, and facts when a seam is costly to get wrong. Name real trade-offs for any direction you recommend: what it makes hard, and what would have to be true for it to be the wrong choice.
 
-Look up repository facts yourself and save questions for user decisions. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred.
+Look up repository facts yourself and save questions for user decisions. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred. Prefer the fewest, highest existing testing seams that observe the behavior, ideally one, adding a new seam only when existing ones cannot.
 
 Distill the settled choices, testing seams, and deferred items into a brief in chat; the session is ready for `/bake` once the user confirms.
