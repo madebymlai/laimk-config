@@ -2,9 +2,7 @@
 
 ## Git
 
-Stay on the current branch unless asked to switch, and follow the repo's own branch flow.
-
-A new branch stays local. When the work is done, merge it locally into the base branch unless the repo uses pull requests or the user asks to push.
+Stay on the current branch unless asked to switch. Follow the repo's branch flow: if it uses pull requests (per its `AGENTS.md`, PR merges in recent `git log`, or branch protection), push a new branch and open a PR when done; otherwise keep it local, merge it into the base branch when done, and leave pushing to the user.
 
 ## bd (beads)
 
