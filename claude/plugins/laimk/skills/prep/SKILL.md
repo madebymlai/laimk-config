@@ -16,4 +16,4 @@ Weigh genuinely different approaches before settling, dispatching `laimk:designe
 
 Look up repository facts yourself and save questions for user decisions. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred.
 
-The session is ready for `/bake` once those choices are settled and the user confirms shared understanding.
+Summarize the settled choices, testing seams, and deferred items; the session is ready for `/bake` once the user confirms.
