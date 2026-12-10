@@ -27,6 +27,5 @@ bd children <epic-id> --pretty
 Workflow:
 - Beads holds agent-to-agent handoff state, such as an epic and child slices created by `/bake` for multi-window work.
 - Epics are containers; implement their child tasks along the `bd ready` frontier and close them once the work lands.
-- Use `bd supersede <id> --with=<new-id>` when replacing an issue with newer work.
 
 Rules: use `--json` when parsing output; pass `--validate` on `bd create` so `bd` enforces the workspace's required sections; never use `bd edit`; only mutate or close beads for work actually completed.

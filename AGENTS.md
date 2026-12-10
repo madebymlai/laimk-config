@@ -2,6 +2,8 @@
 
 ## Git
 
+Stay on the current branch unless asked to switch, and follow the repo's own branch flow.
+
 A new branch stays local. When the work is done, merge it locally into the base branch unless the repo uses pull requests or the user asks to push.
 
 ## bd (beads)
@@ -13,8 +15,6 @@ Initialize a workspace with `setup-bd init`.
 Never name bd issues in comments, branch names or commits.
 
 ## Workflow
-
-Stay on the current branch unless asked to switch, and follow the repo's own branch flow.
 
 Verify claims against the codebase before acting; when a premise fails or a simpler path exists, state it conclusion-first.
 
