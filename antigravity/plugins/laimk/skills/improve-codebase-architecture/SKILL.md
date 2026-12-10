@@ -6,56 +6,35 @@ disable-model-invocation: true
 
 # Improve Codebase Architecture
 
-Surface architectural friction and propose deepening opportunities: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
+Surface architectural friction and propose deepening opportunities: refactors that turn shallow modules into deep ones for testability and AI-navigability.
 
-This command is built on a shared design vocabulary:
-
-- Read [DEEPENING.md](DEEPENING.md) for the architecture vocabulary (module, interface, depth, seam, adapter, leverage, locality), dependency categories, and seam principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
+Read [DEEPENING.md](DEEPENING.md) first and use its exact vocabulary, dependency categories, and seam principles throughout.
 
 ## Process
 
 ### 1. Explore
 
-Scope before you scan: YAGNI. Deepening a module pays off by making future changes to it easier, so the target is code that changes often *and* is hard to reason about. Either signal alone misleads: a simple file that changes every week is routine maintenance, and a complex file nobody touches is archived and can stay that way. The overlap is where the cost actually lives. Decide *where* to look before you look:
+Scope before scanning (YAGNI). Deepening pays off on code that changes often and is hard to reason about: routine edits to simple code and untouched complex code both earn little from refactoring.
 
-- If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
-- Otherwise, walk back a good stretch of the commit history (`git log --oneline`) for the files and areas that keep coming up, then narrow that set to the ones that are also long, deeply nested, or thick with branches. Let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
+- If the user named a direction (a module, subsystem, or pain point), start there.
+- Otherwise, check recent commit history (`git log --oneline`) for files and areas that recur, then narrow to the ones that are long, deeply nested, or thick with branches. Widen the net if changes have no clear hotspot.
 
-Then spawn a sub-agent to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
+Send a `scout` subagent to trace the candidate seams, locating definitions, callers, and tests, and reading representative call sites to check where friction actually lives:
 
-- Where does understanding one concept require bouncing between many small modules?
+- Where does understanding one concept require bouncing across many small modules?
 - Where are modules shallow, with an interface nearly as complex as the implementation?
-- Where have pure functions been extracted just for testability, but the real bugs hide in how they're called (no locality)?
-- Where do tightly-coupled modules leak across their seams?
-- Which parts of the codebase are untested, or hard to test through their current interface?
+- Where have pure functions been extracted just for testability while real bugs hide in how callers wire them (no locality)?
+- Where do tightly coupled modules leak across their seams?
+- Which areas are untested or hard to test through their current interface?
 
-Apply the deletion test to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
-
-Be ambitious about what a candidate proposes. A restructuring that relocates complexity is worth less than one that deletes it, so keep looking for the reframing that makes whole branches, modes or layers unnecessary rather than better organised.
+Apply the deletion test to anything you suspect is shallow: if deleting it makes complexity vanish rather than spread across callers, it was a pass-through hiding nothing real. Prefer reframings that eliminate branches, modes, or layers over ones that merely reorganize complexity.
 
 ### 2. Present candidates as an HTML report
 
-Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Windows), and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user (`xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows) and tell them the absolute path.
+Read [HTML-REPORT.md](HTML-REPORT.md) and render the report as a self-contained HTML file in the OS temp directory (`$TMPDIR`, falling back to `/tmp` or `%TEMP%` on Windows) at `<tmpdir>/architecture-review-<timestamp>.html` so nothing lands in the repo. Open it for the user (`xdg-open`, `open`, or `start`) and print the absolute path.
 
-The report uses Tailwind via CDN for layout and styling, and Mermaid via CDN for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals: use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a before/after visualisation. Be visual.
-
-For each candidate, render a card with:
-
-- Files: which files/modules are involved
-- Problem: why the current architecture is causing friction
-- Solution: plain English description of what would change
-- Benefits: explained in terms of locality and leverage, and how tests would improve
-- Before / After diagram: side-by-side, custom-drawn, illustrating the shallowness and the deepening
-- Recommendation strength: one of `Strong`, `Worth exploring`, `Speculative`, rendered as a badge
-
-End the report with a Top recommendation section: which candidate you'd tackle first and why.
-
-Use the [DEEPENING.md](DEEPENING.md) vocabulary for the architecture, and the codebase's own names for the domain. Talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
-
-See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
-
-Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
+Stop after writing and opening the report; hold interface proposals until the user picks a candidate, then ask: "Which of these would you like to explore?"
 
 ### 3. Prep loop
 
-Once the user picks a candidate, read the `prep` skill and work through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive. Pass [DEEPENING.md](DEEPENING.md) vocabulary and the dependency category if `prep` dispatches `designer`.
+Once the user picks a candidate, read [`../prep/SKILL.md`](../prep/SKILL.md) and work through constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive. Pass [DEEPENING.md](DEEPENING.md) vocabulary and the dependency category if `prep` dispatches `designer`.
