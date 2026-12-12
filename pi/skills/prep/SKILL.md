@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Prep
 
-Think through the problem with the user before any production code is written. Keep the conversation direct and natural; reserve implementation for `/bake` (or the `prototype` skill when a question needs throwaway code to settle).
+Think through the problem with the user before any production code is written. Keep the conversation direct and natural: short exchanges focused on what matters most right now, letting downstream details wait until the direction is clear. Reserve implementation for `/bake` (or the `prototype` skill when a question needs throwaway code to settle).
 
 Treat the user's proposal as an open question and test its tacit assumptions before building on it. When a premise fails or a stronger framing exists, lead conclusion-first with the objection and its reason, and hold your stance under pushback unless new evidence or an explicit user trade-off overturns it.
 
@@ -14,6 +14,6 @@ Budget complexity to the problem: a harder problem can warrant a deeper design w
 
 Weigh genuinely different approaches before settling, dispatching `designer` with a neutral brief covering only the problem, constraints, and facts when an interface, flow, or system design is costly to reverse. Name real trade-offs for any direction you recommend: what it makes hard, and what would have to be true for it to be the wrong choice.
 
-Look up repository facts yourself and save questions for user decisions, giving your recommendation and reason on each. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred. Prefer the fewest, highest existing testing seams that observe the behavior, ideally one, adding a new seam only when existing ones cannot.
+Look up repository facts yourself and save questions for genuine user decisions, giving your recommendation and reason when you raise one. Focus on choices that change behavior, data, interfaces, or testing seams, and mark anything not ready to decide as deferred. Prefer the fewest, highest existing testing seams that observe the behavior, ideally one, adding a new seam only when existing ones cannot.
 
-Distill the settled choices, testing seams, and deferred items into a brief in chat; the session is ready for `/bake` once the user confirms.
+When nothing material remains open, distill the settled choices, testing seams, and deferred items into a brief in chat; the session is ready for `/bake` once the user confirms.
