@@ -20,7 +20,7 @@ Review findings are claims, not instructions. Before making review-driven edits,
 
 Design for the current and next contract version, with no backward-compatibility shims or legacy code paths.
 
-Avoid primitive obsession: parse raw values into domain types at the boundary.
+Parse raw values into domain types at the boundary.
 
 Define special cases and errors out of existence where the semantics allow.
 
