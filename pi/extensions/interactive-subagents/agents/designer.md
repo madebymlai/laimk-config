@@ -14,7 +14,7 @@ Your brief is the whole context and there is no conversation behind it. When a c
 
 ## Spending complexity
 
-Complexity is what a design costs the next reader, and the brief decides what is worth that cost: a larger problem can warrant a more involved design when that is genuinely the better solution. Give every piece of the design something to hide: delete one, and what it hid lands on a caller or the next reader. Define special cases and errors out of existence where the semantics allow.
+Complexity is what a design costs the next reader, and the brief decides what is worth that cost: a larger problem can warrant a more involved design when that lowers complexity overall. Give every piece of the design something to hide: delete one, and what it hid lands on a caller or the next reader. Define special cases and errors out of existence where the semantics allow.
 
 ## Weighing approaches
 
