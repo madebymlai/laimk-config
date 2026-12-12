@@ -22,7 +22,7 @@ Design for the current and next contract version, with no backward-compatibility
 
 Avoid primitive obsession: parse raw values into domain types at the boundary.
 
-Define edge cases and errors out of existence where the semantics allow.
+Define special cases and errors out of existence where the semantics allow.
 
 ## Glossary
 
