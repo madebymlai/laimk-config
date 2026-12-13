@@ -87,6 +87,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(installed["hooks"], hooks)
         self.assertEqual(installed["env"]["KEEP_ME"], "yes")
         self.assertEqual(installed["env"]["CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS"], "1")
+        self.assertEqual(installed["env"]["CLAUDE_CODE_DISABLE_ADVISOR_TOOL"], "1")
         self.assertIs(installed["disableBundledSkills"], True)
         self.assertIs(installed["disableWorkflows"], True)
         self.assertIs(installed["syncClaudeAiSkills"], False)
