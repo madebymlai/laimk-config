@@ -16,6 +16,8 @@ Never name bd issues in comments, branch names or commits.
 
 Review findings are claims, not instructions. Before making review-driven edits, freeze the findings into a closed docket and classify each as FIX or WONTFIX against the governing spec, the documented standards, and the changed lines. Address only FIX items. A finding whose fix adds complexity without fixing a defect is WONTFIX. A follow-up review verifies those fixes and any regression they introduced; it does not expand into unchanged code.
 
+Keep subagent briefs blind whenever you want independent findings or judgment: pass only task-relevant inputs, leaving the search and solution space open. Withhold your reasoning, conclusions, and priming cues (such as unrequested examples, categories, or candidate options) so the subagent does not anchor on your priors.
+
 ## Design
 
 Design for the current and next contract version, with no backward-compatibility shims or legacy code paths.
