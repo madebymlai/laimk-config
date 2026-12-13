@@ -10,8 +10,9 @@ Take a task from conversation context, a prompt, a handoff file, or a `beads` id
 
 1. Confirm the target behavior and testing seams; settle any open choice that changes behavior, data, or interfaces with the user before editing code.
 2. Create a topic branch from the currently checked-out branch in its own git worktree and work there, keeping the main checkout untouched.
-3. Judge whether one clean window holds the change or whether context isolation earns its coordination cost.
-   - Single window: implement inside the topic worktree directly (loading the `tdd` skill), or via a fresh `laimk:worker` pointed at that worktree when prior turns risk context rot.
-   - Multiple windows: when work exceeds one clean window or splits into independent vertical slices, read [`SLICING.md`](SLICING.md) and run the frontier.
+3. State your mode and why in one line, then proceed:
+   - `sliced`: when work splits into independent vertical slices or a wide multi-file sweep, read [`SLICING.md`](SLICING.md) and run the frontier.
+   - `fresh worker`: when one cohesive change follows context pollution or dead ends, delegate to a fresh `laimk:worker` in the topic worktree for a clean slate.
+   - `direct`: when one cohesive change has focused prior context, implement in the topic worktree (loading `tdd`).
 4. Run all checks until green in the topic worktree. For non-trivial changes, such as logic, state, interfaces, or multi-slice work, dispatch a fresh `laimk:reviewer` with a blind brief (`base..HEAD` and the stated intent). Triage reviewer and any worker-reported findings into a closed docket (`FIX` / `WONTFIX`); when any `FIX` items exist, resolve them in one pass and run a follow-up `laimk:reviewer` check over those fixes, stopping to report to the user if unresolved defects remain.
 5. Land the topic branch per the repository's flow (push and open a PR from the worktree, or merge locally into the base branch from the main checkout), remove temporary worktrees, delete merged or pushed topic branches, close any `beads` items created for the run, and report what landed, what ran green, and what review or workers flagged (or why review was skipped).
