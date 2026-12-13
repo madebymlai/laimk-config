@@ -37,4 +37,4 @@ Gate: at most 3 to 5 verified, high-conviction candidates ranked by leverage (or
 
 Read [HTML-REPORT.md](HTML-REPORT.md) and render the verified candidates as a self-contained HTML file in the OS temp directory (`$TMPDIR`, falling back to `/tmp` or `%TEMP%` on Windows) at `<tmpdir>/architecture-review-<timestamp>.html` so nothing lands in the repo. Open it for the user (`xdg-open`, `open`, or `start`) and print the absolute path.
 
-Stop after writing and opening the report; hold interface proposals for `/prep` once the user picks a candidate.
+Stop after writing and opening the report; hold interface proposals for `/shape` once the user picks a candidate.

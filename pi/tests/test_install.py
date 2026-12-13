@@ -55,7 +55,7 @@ class PiInstallerTests(unittest.TestCase):
         # Stale link pruned, external link kept, checkout skills/extensions/themes linked.
         self.assertFalse(stale.is_symlink())
         self.assertEqual(external.resolve(), external_target)
-        self.assertEqual((skills_dir / "prep").resolve(), ROOT / "skills" / "prep")
+        self.assertEqual((skills_dir / "shape").resolve(), ROOT / "skills" / "shape")
         self.assertEqual((skills_dir / "bake").resolve(), ROOT / "skills" / "bake")
         self.assertEqual(
             (self.agent / "themes" / "github-dark-default.json").resolve(),
@@ -98,7 +98,7 @@ class PiInstallerTests(unittest.TestCase):
         self.assertEqual(self.settings.read_bytes(), snapshot)
 
     def test_installer_refuses_to_replace_real_directory(self):
-        (self.agent / "skills" / "prep").mkdir(parents=True)
+        (self.agent / "skills" / "shape").mkdir(parents=True)
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("not a symlink", result.stderr)

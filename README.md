@@ -8,11 +8,11 @@ Companion monorepo: [laimk-teach](https://github.com/madebymlai/laimk-teach) (si
 
 ## Philosophy
 
-As models get smarter, agent workflows should get simpler. Instead of heavy multi-stage pipelines and permanent spec documents, this setup splits engineering work into two user-invoked phases (`prep` and `bake`), backed by a small set of sharp model-invoked skills and five focused subagents.
+As models get smarter, agent workflows should get simpler. Instead of heavy multi-stage pipelines and permanent spec documents, this setup splits engineering work into two user-invoked phases (`shape` and `bake`), backed by a small set of sharp model-invoked skills and five focused subagents.
 
 ## Core workflow
 
-1. **`/prep`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when an interface, flow, or system design is costly to reverse, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
+1. **`/shape`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when an interface, flow, or system design is costly to reverse, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
 2. **`/bake`** takes a brief from chat, a prompt, a handoff file, or a `beads` id to verified, reviewed, landed code inside an isolated git worktree:
    - Single clean window: implements using the `tdd` skill directly, or via a fresh `worker` subagent when prior turns risk context rot.
    - Multiple windows: slices larger work into independent vertical slices tracked in `beads` (`bake/SLICING.md`) and integrates waves onto the topic branch.
@@ -22,7 +22,7 @@ As models get smarter, agent workflows should get simpler. Instead of heavy mult
 
 All three tool directories ship the same 8 skills:
 
-- **User-invoked:** `prep`, `bake` (+ `SLICING.md`), `handoff` (write a fresh-session handoff file outside the workspace), `improve-codebase-architecture` (identify shallow modules and propose deepening refactors).
+- **User-invoked:** `shape`, `bake` (+ `SLICING.md`), `handoff` (write a fresh-session handoff file outside the workspace), `improve-codebase-architecture` (identify shallow modules and propose deepening refactors).
 - **Model-invoked:** `tdd` (test-first at agreed seams with non-laundered expectations), `diagnosing-bugs` (tight red loop, minimal repro, falsifiable hypotheses, mechanism gate before edits), `prototype` (throwaway code to answer a design or UI question), `writing-for-agents` (context pointers, leading words, and pruning no-ops).
 
 Claude Code and Antigravity ship the same 5 subagents (with Pi providing subagent support via its extension):

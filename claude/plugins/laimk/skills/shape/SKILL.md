@@ -1,10 +1,10 @@
 ---
-name: prep
+name: shape
 description: Think through a problem, weigh designs, and settle seams before /bake.
 disable-model-invocation: true
 ---
 
-# Prep
+# Shape
 
 Think through the problem with the user before any production code is written. Keep the conversation direct and natural: short exchanges focused on what matters most right now, letting downstream details wait until the direction is clear. Reserve implementation for `/bake` (or the `prototype` skill when a question needs throwaway code to settle).
 
