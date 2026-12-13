@@ -1,7 +1,7 @@
 # Beads
 
 For existing work, use this order: `bd ready` -> `bd show <id>` -> `bd update <id> --claim` -> work -> `bd close <id>`.
-For dependency graphs, create child tasks with `--parent <epic-id>`, then wire blockers with `bd dep add <blocked> <blocker>`; parent links group work, dependency links control execution order; verify with `bd children <epic-id> --pretty`.
+For dependency graphs, create child tasks with `--parent <epic-id>`, then wire blockers with `bd dep add <blocked> <blocker>`; parent links group work, dependency links control execution order; verify with `bd graph <epic-id> --compact`.
 
 Essential commands:
 ```bash
@@ -21,6 +21,7 @@ bd blocked
 bd lint
 bd search <keyword> --status=all|open|closed
 bd dep tree <id> --direction=both
+bd graph <epic-id> --compact
 bd children <epic-id> --pretty
 ```
 
