@@ -2,7 +2,7 @@
 
 ## Git
 
-Stay on the current branch unless asked to switch. Follow the repo's branch flow: if it uses pull requests (per its `AGENTS.md`, PR merges in recent `git log`, or branch protection), push a new branch and open a PR when done; otherwise keep it local, merge it into the base branch when done, and leave pushing to the user.
+Stay on the current branch unless asked to switch. Follow the repo's branch flow: if it uses pull requests (per its guidelines, PR merges in recent `git log`, or branch protection), push a new branch and open a PR when done; otherwise keep it local, merge it into the base branch when done, and leave pushing to the user.
 
 ## bd (beads)
 
