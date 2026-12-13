@@ -1,6 +1,6 @@
-# Sources
+# TDD Sources
 
-Where the claims in [SKILL.md](SKILL.md) come from. This file is for whoever maintains the skill. The agent running it does not need to read it.
+Where the claims in the `tdd` skill (Claude, Antigravity, and Pi) come from. This file is for whoever maintains the skill. The agent running it does not need to read it.
 
 ## What survives when an agent runs the loop
 

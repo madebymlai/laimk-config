@@ -38,5 +38,3 @@ A mock returning exactly the shape the assertion expects has replaced the logic 
 A test whose assertion never runs is silent, reporting a safety it does not provide. The cheap check is the flip: invert the assertion and run it again, because a test that passes both ways is asserting nothing. Generated tests fail this more than any other check, since a generator is optimising for green and a test that cannot fail is the cheapest green available.
 
 A test that cannot say what broke is undiagnosable. Six steps with one assertion at the end goes red to report that something in there failed and leaves the reader to work out which. Each test covers one behavior and says which in its name, so the failure names it too and the test doubles as the clearest documentation that requirement will ever get.
-
-Sources for the claims above: [SOURCES.md](SOURCES.md).

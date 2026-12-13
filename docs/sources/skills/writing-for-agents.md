@@ -1,6 +1,6 @@
-# Sources
+# Writing for Agents Sources
 
-Where the claims in [SKILL.md](SKILL.md) come from. This file is for whoever maintains the skill. The agent running it does not need to read it.
+Where the claims in the `writing-for-agents` skill (Claude, Antigravity, and Pi) come from. This file is for whoever maintains the skill. The agent running it does not need to read it.
 
 ## Why the wording has to be found rather than recalled
 
