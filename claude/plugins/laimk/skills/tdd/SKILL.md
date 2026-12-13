@@ -25,7 +25,7 @@ Red for the right reason. Run the test before the code exists and read why it fa
 
 One slice at a time. One seam, one test, one minimal implementation, then the next. Implementing ahead because the whole requirement is already in front of you is how the discipline quietly stops applying, since the following test then passes without ever going red.
 
-A blocking test is a finding. When a test stands between you and green, hand it back. Editing an assertion, loosening a matcher or marking a case skipped closes the gap by deleting the thing that was checking you.
+An unexpected failing test is a finding. When a test stands between you and green, hand it back. Editing an assertion, loosening a matcher or marking a case skipped closes the gap by deleting the thing that was checking you.
 
 ## What makes a test worth keeping
 
