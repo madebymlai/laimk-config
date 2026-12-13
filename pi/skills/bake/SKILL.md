@@ -1,12 +1,12 @@
 ---
 name: bake
-description: Take a task from intent to verified, independently reviewed, landed code.
+description: Turn raw intent or a shaped brief into verified, reviewed, delivered code.
 disable-model-invocation: true
 ---
 
 # Bake
 
-Take a task from conversation context, a prompt, a handoff file, or a `beads` id to verified, reviewed, landed code.
+Take a task from conversation context, a prompt, a handoff file, or a `beads` id to verified, reviewed, delivered code.
 
 1. Confirm the target behavior and testing seams; settle any open choice that changes behavior, data, or interfaces with the user before editing code.
 2. Create a topic branch from the currently checked-out branch in its own git worktree and work there, keeping the main checkout untouched.
