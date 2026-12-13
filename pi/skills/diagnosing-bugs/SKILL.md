@@ -22,7 +22,7 @@ Pick the fastest automated signal that reaches the bug:
 
 Tighten the loop until it is fast (seconds, not minutes), deterministic (pinned clock, seeded RNG, isolated state and network), unattended, and sharp (asserts the user's exact symptom rather than merely crashing or exiting non-zero). For intermittent bugs or Heisenbugs, amplify the reproduction rate first by repeating 100x, parallelizing, adding contention, constraining resources, or narrowing timing windows until it reproduces reliably (a 50% flake is debuggable; 1% is not).
 
-If you genuinely cannot build a loop, stop, list what you tried, and ask the user for environment access, a captured artifact (HAR, logs, core dump, timestamped recording), or temporary instrumentation. Wait for a loop before hypothesizing.
+If you genuinely cannot build a loop, stop, list what you tried, and ask the user for environment access, a captured artifact (such as a HAR, logs, core dump, or recording), or temporary instrumentation. Wait for a loop before hypothesizing.
 
 Gate: one named command, already run with its output shown, that goes red on the user's exact symptom, runs fast and unattended, and repeats reliably.
 
@@ -46,7 +46,7 @@ Design each probe to discriminate between competing hypotheses, and change one v
 
 Prefer a debugger or REPL inspection where available; otherwise place targeted logs at module boundaries that separate hypotheses, tagged with a unique prefix such as `[DEBUG-a4f2]` so cleanup is one grep.
 
-For performance regressions, establish a baseline measurement first (timing harness, sampling profiler, query plan) and bisect before changing code.
+For performance regressions, establish a baseline measurement first, such as a timing harness, profiler, or query plan, and bisect before changing code.
 
 Gate: before editing production code, state the confirmed mechanism in two sentences: where the wrong state originates (not merely where it threw) and why it produces the symptom.
 
