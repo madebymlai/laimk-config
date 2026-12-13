@@ -63,7 +63,8 @@ can prevent custom status lines from running.
 This also installs the same status line, then merges the other personal defaults
 and local plugin marketplace. **Unlike the status-line-only installer, it changes
 model, effort, permissions, and other preferences**, including enabling permission
-bypass. Unrelated settings and existing hooks remain intact.
+bypass and disabling bundled/synced skills, workflows, and the built-in `Explore`
+and `Plan` subagents. Unrelated settings and existing hooks remain intact.
 
 ## Verify
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Merge laimk's Antigravity settings:
 #   ~/.gemini/antigravity-cli/settings.json  CLI preferences and maximum permissions
-#   ~/.gemini/config/config.json             App/IDE permission preset, laimk plugin enabled
+#   ~/.gemini/config/config.json             App/IDE permission preset, laimk enabled, swarm disabled
 #   ~/.gemini/config/plugins/laimk           symlink to this checkout's plugin
 # The keys below overwrite the same keys there; every other key is kept, and
 # permission allow rules are added to the existing ones. Also installs the
@@ -44,7 +44,8 @@ app=$(cat <<'JSON'
     "enableTerminalSandbox": false
   },
   "plugins": {
-    "laimk": { "enabled": true }
+    "laimk": { "enabled": true },
+    "swarm": { "enabled": false }
   }
 }
 JSON

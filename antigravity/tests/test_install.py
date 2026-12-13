@@ -80,7 +80,7 @@ class InstallerTests(unittest.TestCase):
         }))
         self.config.mkdir(parents=True)
         (self.config / "config.json").write_text(json.dumps({
-            "plugins": {"swarm": {"enabled": True}},
+            "plugins": {"swarm": {"enabled": True}, "other": {"enabled": True}},
             "userSettings": {"remoteControlHostname": "host"},
         }))
         self.install(ROOT / "setup-settings.sh")
@@ -99,7 +99,10 @@ class InstallerTests(unittest.TestCase):
         app = json.loads(snapshot[self.config / "config.json"])
         self.assertEqual(app["userSettings"]["permissionPreset"], "AGENT_PERMISSION_PRESET_TURBO")
         self.assertEqual(app["userSettings"]["remoteControlHostname"], "host")
-        self.assertEqual(app["plugins"], {"swarm": {"enabled": True}, "laimk": {"enabled": True}})
+        self.assertEqual(
+            app["plugins"],
+            {"swarm": {"enabled": False}, "other": {"enabled": True}, "laimk": {"enabled": True}},
+        )
 
         link = self.config / "plugins" / "laimk"
         self.assertEqual(link.resolve(), ROOT / "plugins" / "laimk")

@@ -17,7 +17,8 @@ ours=$(cat <<'JSON'
 {
   "env": {
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "240000",
-    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1",
+    "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS": "1"
   },
   "attribution": {
     "commit": "",
@@ -40,6 +41,10 @@ ours=$(cat <<'JSON'
   },
   "enableArtifact": false,
   "enableWorkflows": false,
+  "disableWorkflows": true,
+  "disableBundledSkills": true,
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
   "workflowKeywordTriggerEnabled": false,
   "enabledPlugins": {
     "laimk@laimk-config": true

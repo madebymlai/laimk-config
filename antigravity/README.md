@@ -39,8 +39,8 @@ This installs the status line, then merges:
   `execute_url(*)`, `command(*)`, `mcp(*)`), plus model and display
   preferences. Existing allow rules are kept; deny and ask rules still apply,
   since Antigravity evaluates deny > ask > allow.
-- **`~/.gemini/config/config.json`**: the App/IDE Turbo permission preset and
-  the `laimk` plugin enabled.
+- **`~/.gemini/config/config.json`**: the App/IDE Turbo permission preset, the
+  `laimk` plugin enabled, and the built-in `swarm` plugin disabled.
 - **`~/.gemini/config/plugins/laimk`**: a symlink to this checkout's plugin, so
   edits here take effect on the next `agy` start. Rerun after moving the checkout.
 
