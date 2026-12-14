@@ -513,7 +513,7 @@ export async function renderHtml(data) {
   }
 
   const template = await fs.readFile(TEMPLATE_PATH, "utf8");
-  const title = escapeHtml(`Architecture review — ${data.repo}`);
+  const title = escapeHtml(`Architecture review: ${data.repo}`);
   const payload = serializeJsonForScript(data);
 
   return template

@@ -60,7 +60,7 @@ Include 1 to 5 verified candidates ranked by leverage. Use the exact `dependency
 
 Pick the diagram type that matches the candidate's structural claim; choose for clarity, never for visual variety.
 
-### `graph` — dependencies, seam leakage, call-graph collapse, test surface
+### `graph`: dependencies, seam leakage, call-graph collapse, test surface
 
 Rendered via `elkjs` with compound boxes and orthogonal routing. Default `direction` is `"TB"` (use `"LR"` only for short 3–4 node chains). Cap each side at 24 nodes (prefer 4–10).
 
@@ -105,15 +105,15 @@ Rendered via `elkjs` with compound boxes and orthogonal routing. Default `direct
 }
 ```
 
-### `layers` — layered pass-through shallowness
+### `layers`: layered pass-through shallowness
 
 Use when a call passes through stacked forwarding wrappers. Each side takes optional `caller`, optional `target`, and `layers[]` (`name`, `role`, `kind`: `shallow | deep | seam | adapter | module`, optional `file`, optional `absorbed: string[]` on a `deep` layer).
 
-### `mass` — interface nearly as wide as implementation
+### `mass`: interface nearly as wide as implementation
 
 Use when callers must learn many flags, invariants, or ordering rules for thin hidden logic. Each side takes `modules[]` (1–4 items), each with `name`, `kind` (`shallow | deep | module`), `interface: string[]` (each item a concrete caller-visible obligation), and `implementation: string[]` (each item a concrete hidden responsibility). Heights scale from real item counts.
 
-### `sequence` — chatty multi-hop round-trips
+### `sequence`: chatty multi-hop round-trips
 
 Use when a caller orchestrates repeated fine-grained hops across modules that collapse into one call. Each side takes `participants[]` (2–7 items: `id`, `label`, optional `subtitle`, `kind`) and `steps[]` (`from`, `to`, `label`, optional `kind`: `call | return | leak | seam`, optional `note`). Self-calls (`from === to`) render as internal loops.
 
