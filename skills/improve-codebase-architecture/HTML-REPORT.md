@@ -1,122 +1,123 @@
 # HTML Report Format
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+Author the report as JSON and compile it with the sibling `render.mjs` script, which validates the schema and injects the data into `template.html` to produce one self-contained HTML file in the OS temp directory.
 
-## Scaffold
+## Compile and open
 
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Architecture review for {{repo name}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="module">
-      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-      mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
-    </script>
-    <style>
-      /* small custom layer for things Tailwind doesn't cover cleanly:
-         dashed seam lines, hand-drawn-feeling arrow heads, etc. */
-      .seam { stroke-dasharray: 4 4; }
-      .leak { stroke: #dc2626; }
-      .deep { background: linear-gradient(135deg, #0f172a, #1e293b); }
-    </style>
-  </head>
-  <body class="bg-stone-50 text-slate-900 font-sans">
-    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
-      <header>...</header>
-      <section id="candidates" class="space-y-10">...</section>
-      <section id="top-recommendation">...</section>
-    </main>
-  </body>
-</html>
+Run `render.mjs` from the directory containing this file (passing `-` to pipe JSON over stdin, or a file path). It validates all IDs, edges, enums, and node budgets, writes `<tmpdir>/architecture-review-<timestamp>.html`, and prints the absolute path to stdout:
+
+```sh
+node <skill-dir>/render.mjs - <<'EOF'
+{ ...report json... }
+EOF
 ```
 
-## Header
+If validation exits non-zero, fix the reported paths and rerun. Open the printed path (`xdg-open`, `open`, or `start`) and print the absolute path for the user.
 
-Repo name, date, and a compact legend: solid box = module, dashed line = seam, red arrow = leakage, thick dark box = deep module. No introduction paragraph. Straight into the candidates.
+## Report JSON schema
 
-## Candidate card
-
-The diagrams carry the weight. Prose is sparse, plain, and uses the glossary terms (from [DEEPENING.md](DEEPENING.md)) without ceremony.
-
-Each candidate is one `<article>`:
-
-- Title: short, names the deepening (e.g. "Collapse the Order intake pipeline").
-- Badge row: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`).
-- Files: monospaced list, `font-mono text-sm`.
-- Before / After diagram: the centrepiece. Two columns, side by side. See patterns below.
-- Problem: one sentence. What hurts.
-- Solution: one sentence. What changes.
-- Wins: bullets, ≤6 words each. e.g. "Tests hit one interface", "Pricing logic stops leaking", "Delete 4 shallow wrappers".
-
-No paragraphs of explanation. If the diagram needs a paragraph to be understood, redraw the diagram.
-
-## Diagram patterns
-
-Pick the pattern that fits the candidate. Mix them. Don't make every diagram look the same. Variety is part of the point.
-
-### Mermaid graph (the workhorse for dependencies / call flow)
-
-Use a Mermaid `flowchart` or `graph` when the point is "X calls Y calls Z, and look at the mess." Wrap it in a Tailwind-styled card so it doesn't feel parachuted in. Style with classDef to colour leakage edges red and the deep module dark. Sequence diagrams work well for "before: 6 round-trips; after: 1."
-
-```html
-<div class="rounded-lg border border-slate-200 bg-white p-4">
-  <pre class="mermaid">
-    flowchart LR
-      A[OrderHandler] --> B[OrderValidator]
-      B --> C[OrderRepo]
-      C -.leak.-> D[PricingClient]
-      classDef leak stroke:#dc2626,stroke-width:2px;
-      class C,D leak
-  </pre>
-</div>
+```json
+{
+  "repo": "org/repo",
+  "date": "YYYY-MM-DD",
+  "scope": {
+    "summary": "One sentence stating what area was scoped and why.",
+    "signals": ["hotspot or change-coupling signal from git log"]
+  },
+  "topRecommendation": {
+    "candidateId": "must-match-a-candidate-id",
+    "reason": "One sentence naming the highest-leverage deepening and why."
+  },
+  "candidates": [
+    {
+      "id": "kebab-case-id",
+      "title": "Short imperative naming the deepening",
+      "strength": "strong | worth-exploring | speculative",
+      "dependencyCategory": "in-process | local-substitutable | remote-owned | true-external",
+      "problem": "One sentence naming what hurts today.",
+      "deepening": "One sentence naming what changes.",
+      "wins": ["Concise glossary-grounded gain (<=8 words each)"],
+      "evidence": {
+        "files": ["relative/path/to/file.ts"],
+        "callers": "Optional: verified callers and call-site count.",
+        "testingSeam": "Optional: how the deepened module is tested across its seam."
+      },
+      "diagram": {
+        "type": "graph | layers | mass | sequence",
+        "caption": "Optional one-line reading guide for the before -> after delta.",
+        "before": {},
+        "after": {}
+      }
+    }
+  ]
+}
 ```
 
-### Hand-built boxes-and-arrows (when Mermaid's layout fights you)
+Include 1 to 5 verified candidates ranked by leverage. Use the exact `dependencyCategory` values from [DEEPENING.md](DEEPENING.md).
 
-Modules as `<div>`s with borders and labels. Arrows as inline SVG `<line>` or `<path>` elements positioned absolutely over a relative container. Reach for this when you want the "after" diagram to feel like one thick-bordered deep module with greyed-out internals, since Mermaid won't render that with the right weight.
+## Choosing a diagram type
 
-### Cross-section (good for layered shallowness)
+Pick the diagram type that matches the candidate's structural claim; choose for clarity, never for visual variety.
 
-Stack horizontal bands (`h-12 border-l-4`) to show layers a call passes through. Before: 6 thin layers each doing nothing. After: 1 thick band labelled with the consolidated responsibility.
+### `graph` — dependencies, seam leakage, call-graph collapse, test surface
 
-### Mass diagram (good for "interface as wide as implementation")
+Rendered via `elkjs` with compound boxes and orthogonal routing. Default `direction` is `"TB"` (use `"LR"` only for short 3–4 node chains). Cap each side at 24 nodes (prefer 4–10).
 
-Two rectangles per module: one for interface surface area, one for implementation. Before: interface rectangle is nearly as tall as the implementation rectangle (shallow). After: interface rectangle is short, implementation rectangle is tall (deep).
+- Set `kind` on nodes: `caller`, `module`, `shallow`, `deep`, `seam`, `adapter`, `external`, `test`, `internal`.
+- Show call-graph collapse by nesting faded `internal` nodes inside a `deep` container's `children`.
+- Link before → after across panels by reusing `id` for preserved modules or setting `absorbedInto: "<after-node-id>"` on `before` modules absorbed into a deep module.
+- Set `kind` on edges: `call` (default), `leak` (red), `seam`, `adapter`, `test`. Add integer `step` when order matters.
 
-### Call-graph collapse
+```json
+"before": {
+  "direction": "TB",
+  "nodes": [
+    { "id": "caller", "label": "HTTP Routes", "subtitle": "7 callers", "kind": "caller" },
+    { "id": "handler", "label": "OrderHandler", "kind": "shallow", "absorbedInto": "intake" },
+    { "id": "pricing", "label": "PricingClient", "kind": "external" }
+  ],
+  "edges": [
+    { "from": "caller", "to": "handler", "label": "submit()", "step": 1 },
+    { "from": "handler", "to": "pricing", "label": "quote()", "kind": "leak", "step": 2 }
+  ]
+},
+"after": {
+  "direction": "TB",
+  "nodes": [
+    { "id": "caller", "label": "HTTP Routes", "subtitle": "7 callers", "kind": "caller" },
+    {
+      "id": "intake",
+      "label": "OrderIntake",
+      "subtitle": "submit(draft) -> Order",
+      "kind": "deep",
+      "children": [
+        { "id": "val", "label": "validation", "kind": "internal" },
+        { "id": "store", "label": "persistence", "kind": "internal" }
+      ]
+    },
+    { "id": "port", "label": "PricingPort", "subtitle": "seam", "kind": "seam" }
+  ],
+  "edges": [
+    { "from": "caller", "to": "intake", "label": "submit(draft)", "step": 1 },
+    { "from": "intake", "to": "port", "label": "quote()", "kind": "seam", "step": 2 }
+  ]
+}
+```
 
-Before: a tree of function calls rendered as nested boxes. After: the same tree collapsed into one box, with the now-internal calls shown faded inside it.
+### `layers` — layered pass-through shallowness
 
-## Style guidance
+Use when a call passes through stacked forwarding wrappers. Each side takes optional `caller`, optional `target`, and `layers[]` (`name`, `role`, `kind`: `shallow | deep | seam | adapter | module`, optional `file`, optional `absorbed: string[]` on a `deep` layer).
 
-- Lean editorial, not corporate-dashboard. Generous whitespace. Serif optional for headings (`font-serif` works well with stone/slate).
-- Colour sparingly: one accent (emerald or indigo) plus red for leakage and amber for warnings.
-- Keep diagrams ~320px tall so before/after sits comfortably side by side without scrolling.
-- Use `text-xs uppercase tracking-wider` for module labels inside diagrams, so they read as schematic, not as UI.
-- The only scripts are the Tailwind CDN and the Mermaid ESM import. The report is otherwise static: no app code, no interactivity beyond Mermaid's own rendering.
+### `mass` — interface nearly as wide as implementation
 
-## Top recommendation section
+Use when callers must learn many flags, invariants, or ordering rules for thin hidden logic. Each side takes `modules[]` (1–4 items), each with `name`, `kind` (`shallow | deep | module`), `interface: string[]` (each item a concrete caller-visible obligation), and `implementation: string[]` (each item a concrete hidden responsibility). Heights scale from real item counts.
 
-One larger card. Candidate name, one sentence on why, anchor link to its card. That's it.
+### `sequence` — chatty multi-hop round-trips
 
-## Tone
+Use when a caller orchestrates repeated fine-grained hops across modules that collapse into one call. Each side takes `participants[]` (2–7 items: `id`, `label`, optional `subtitle`, `kind`) and `steps[]` (`from`, `to`, `label`, optional `kind`: `call | return | leak | seam`, optional `note`). Self-calls (`from === to`) render as internal loops.
 
-Plain English, concise, but the architectural nouns and verbs come straight from [DEEPENING.md](DEEPENING.md). Concision is not an excuse to drift.
+## Tone and vocabulary
 
-Use exactly: module, interface, implementation, depth, deep, shallow, seam, adapter, leverage, locality.
+Keep prose sparse and plain; diagrams carry the structural weight. Use the exact glossary terms from [DEEPENING.md](DEEPENING.md): `module`, `interface`, `implementation`, `depth`, `deep`, `shallow`, `seam`, `adapter`, `leverage`, `locality`.
 
-Never substitute: component, service, unit (for module) · API, signature (for interface) · boundary (for seam) · layer, wrapper (for module, when you mean module).
-
-Phrasings that fit the style:
-
-- "Order intake module is shallow: interface nearly matches the implementation."
-- "Pricing leaks across the seam."
-- "Deepen: one interface, one place to test."
-- "Two adapters justify the seam: HTTP in prod, in-memory in tests."
-
-Wins bullets name the gain in glossary terms: *"locality: bugs concentrate in one module"*, *"leverage: one interface, N call sites"*, *"interface shrinks; implementation absorbs the wrappers"*. Don't write *"easier to maintain"* or *"cleaner code"*, because those terms aren't in the glossary and don't earn their place.
-
-No hedging, no throat-clearing, no "it's worth noting that…". If a sentence could be a bullet, make it a bullet. If a bullet could be cut, cut it. If a term isn't in the [DEEPENING.md](DEEPENING.md) glossary, reach for one that is before inventing a new one.
+Phrase wins in glossary terms (*"Locality: pricing rules stay in one module"*, *"Leverage: one interface serves 7 call sites"*, *"Interface shrinks; implementation absorbs 4 wrappers"*) rather than generic praise.

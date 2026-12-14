@@ -1,0 +1,3067 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{REPORT_TITLE}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/elkjs@0.12.2/lib/elk.bundled.js"></script>
+    <style>
+      :root {
+        --paper: #f8f6f1;
+        --surface: #fefdf9;
+        --recessed: #f0ede5;
+        --recessed-deep: #e8ecf0;
+        --ink: #1c1b18;
+        --ink-secondary: #4c4940;
+        --ink-muted: #767267;
+        --border: rgba(28, 27, 24, 0.12);
+        --border-strong: rgba(28, 27, 24, 0.24);
+        --deep-bg: #18232e;
+        --deep-fg: #f8f6f1;
+        --deep-muted: #b6c2ce;
+        --deep-container-bg: #ebeef2;
+        --deep-container-border: #18232e;
+        --deep-header-bg: #18232e;
+        --deep-header-fg: #f8f6f1;
+        --deep-header-muted: #b6c2ce;
+        --shallow-bg: #fefdf9;
+        --shallow-border: rgba(28, 27, 24, 0.32);
+        --internal-bg: rgba(24, 35, 46, 0.06);
+        --internal-border: rgba(24, 35, 46, 0.22);
+        --accent: #166534;
+        --accent-soft: rgba(22, 101, 52, 0.09);
+        --accent-border: rgba(22, 101, 52, 0.32);
+        --leak: #b91c1c;
+        --leak-soft: rgba(185, 28, 28, 0.09);
+        --leak-border: rgba(185, 28, 28, 0.36);
+        --seam: #9a5b13;
+        --seam-soft: rgba(154, 91, 19, 0.09);
+        --seam-border: rgba(154, 91, 19, 0.42);
+        --test-accent: #1d4ed8;
+        --test-soft: rgba(29, 78, 216, 0.08);
+        --test-border: rgba(29, 78, 216, 0.32);
+        --edge: #57534a;
+        --link-highlight: #0f766e;
+        --font-serif: "Newsreader", Charter, Georgia, Cambria, serif;
+        --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --measure: 66ch;
+        --wide: 1340px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: #121315;
+          --surface: #191b1f;
+          --recessed: #0e0f11;
+          --recessed-deep: #18212b;
+          --ink: #eceae2;
+          --ink-secondary: #c1bdb2;
+          --ink-muted: #8f8b80;
+          --border: rgba(236, 234, 226, 0.12);
+          --border-strong: rgba(236, 234, 226, 0.25);
+          --deep-bg: #e7edf4;
+          --deep-fg: #121820;
+          --deep-muted: #465566;
+          --deep-container-bg: #172029;
+          --deep-container-border: #8eb0d0;
+          --deep-header-bg: #223040;
+          --deep-header-fg: #eef3f8;
+          --deep-header-muted: #a9bcd0;
+          --shallow-bg: #1b1d22;
+          --shallow-border: rgba(236, 234, 226, 0.28);
+          --internal-bg: rgba(236, 234, 226, 0.06);
+          --internal-border: rgba(236, 234, 226, 0.2);
+          --accent: #4ade80;
+          --accent-soft: rgba(74, 222, 128, 0.12);
+          --accent-border: rgba(74, 222, 128, 0.36);
+          --leak: #f87171;
+          --leak-soft: rgba(248, 113, 113, 0.12);
+          --leak-border: rgba(248, 113, 113, 0.42);
+          --seam: #fbbf24;
+          --seam-soft: rgba(251, 191, 36, 0.12);
+          --seam-border: rgba(251, 191, 36, 0.44);
+          --test-accent: #60a5fa;
+          --test-soft: rgba(96, 165, 250, 0.12);
+          --test-border: rgba(96, 165, 250, 0.38);
+          --edge: #9b968a;
+          --link-highlight: #2dd4bf;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --paper: #121315;
+        --surface: #191b1f;
+        --recessed: #0e0f11;
+        --recessed-deep: #18212b;
+        --ink: #eceae2;
+        --ink-secondary: #c1bdb2;
+        --ink-muted: #8f8b80;
+        --border: rgba(236, 234, 226, 0.12);
+        --border-strong: rgba(236, 234, 226, 0.25);
+        --deep-bg: #e7edf4;
+        --deep-fg: #121820;
+        --deep-muted: #465566;
+        --deep-container-bg: #172029;
+        --deep-container-border: #8eb0d0;
+        --deep-header-bg: #223040;
+        --deep-header-fg: #eef3f8;
+        --deep-header-muted: #a9bcd0;
+        --shallow-bg: #1b1d22;
+        --shallow-border: rgba(236, 234, 226, 0.28);
+        --internal-bg: rgba(236, 234, 226, 0.06);
+        --internal-border: rgba(236, 234, 226, 0.2);
+        --accent: #4ade80;
+        --accent-soft: rgba(74, 222, 128, 0.12);
+        --accent-border: rgba(74, 222, 128, 0.36);
+        --leak: #f87171;
+        --leak-soft: rgba(248, 113, 113, 0.12);
+        --leak-border: rgba(248, 113, 113, 0.42);
+        --seam: #fbbf24;
+        --seam-soft: rgba(251, 191, 36, 0.12);
+        --seam-border: rgba(251, 191, 36, 0.44);
+        --test-accent: #60a5fa;
+        --test-soft: rgba(96, 165, 250, 0.12);
+        --test-border: rgba(96, 165, 250, 0.38);
+        --edge: #9b968a;
+        --link-highlight: #2dd4bf;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        font-feature-settings: "kern" 1, "liga" 1;
+      }
+
+      a {
+        color: inherit;
+        text-decoration-thickness: 0.08em;
+        text-underline-offset: 0.16em;
+        text-decoration-skip-ink: auto;
+      }
+
+      code,
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 0.86em;
+      }
+
+      /* Top navigation bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: color-mix(in srgb, var(--paper) 90%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: var(--wide);
+        margin: 0 auto;
+        padding: 0.65rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .topbar-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .topbar-repo {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-date {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .topbar-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .jump-link {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        text-decoration: none;
+        padding: 0.22rem 0.5rem;
+        border-radius: var(--radius-sm);
+        color: var(--ink-secondary);
+        border: 1px solid transparent;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .jump-link:hover {
+        border-color: var(--border-strong);
+        color: var(--ink);
+        background: var(--surface);
+      }
+
+      .theme-btn {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        padding: 0.26rem 0.6rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        margin-left: 0.35rem;
+      }
+
+      .theme-btn:hover {
+        background: var(--recessed);
+      }
+
+      /* Main editorial page container */
+      .page {
+        max-width: var(--wide);
+        margin: 0 auto;
+        padding: 3rem 1.5rem 5rem;
+      }
+
+      .prose-col {
+        max-width: var(--measure);
+      }
+
+      /* Report header */
+      .report-header {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2.25rem;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        margin: 0 0 0.6rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .report-title {
+        font-family: var(--font-serif);
+        font-size: clamp(2rem, 3.6vw, 2.85rem);
+        font-weight: 500;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        margin: 0 0 1rem;
+      }
+
+      .scope-summary {
+        color: var(--ink-secondary);
+        font-size: 1.03rem;
+        text-wrap: pretty;
+        margin: 0 0 1rem;
+      }
+
+      .signal-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.5rem;
+      }
+
+      .signal-item {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-secondary);
+        background: var(--recessed);
+        border: 1px solid var(--border);
+        padding: 0.25rem 0.6rem;
+        border-radius: var(--radius-sm);
+      }
+
+      /* Visual legend */
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.85rem 1.4rem;
+        padding-top: 1.1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.78rem;
+        color: var(--ink-secondary);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .swatch {
+        display: inline-block;
+        width: 22px;
+        height: 12px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .swatch-shallow {
+        background: var(--shallow-bg);
+        border: 1px solid var(--shallow-border);
+      }
+
+      .swatch-deep {
+        background: var(--deep-bg);
+        border: 2px solid var(--deep-container-border);
+      }
+
+      .swatch-seam {
+        background: var(--seam-soft);
+        border: 1.5px dashed var(--seam);
+      }
+
+      .swatch-leak {
+        height: 0;
+        border-top: 2px dashed var(--leak);
+        border-radius: 0;
+      }
+
+      .swatch-adapter {
+        background: var(--accent-soft);
+        border: 1.5px solid var(--accent);
+      }
+
+      /* Executive Overview (Top recommendation + Table) */
+      .overview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        margin-bottom: 3.5rem;
+      }
+
+      .top-rec {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3.5px solid var(--accent);
+        border-radius: var(--radius-md);
+        padding: 1.25rem 1.5rem;
+        max-width: 78ch;
+      }
+
+      .top-rec-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        font-weight: 600;
+        margin: 0 0 0.4rem;
+      }
+
+      .top-rec-title {
+        font-family: var(--font-serif);
+        font-size: 1.38rem;
+        font-weight: 500;
+        line-height: 1.25;
+        margin: 0 0 0.45rem;
+      }
+
+      .top-rec-reason {
+        margin: 0 0 0.75rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      .top-rec-link {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      /* Clean editorial summary table */
+      .summary-table-wrap {
+        overflow-x: auto;
+      }
+
+      .summary-table {
+        border-collapse: collapse;
+        width: auto;
+        min-width: min(100%, 720px);
+        font-size: 0.9rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .summary-table th {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 500;
+        color: var(--ink-muted);
+        text-align: left;
+        padding: 0.55rem 1.1rem 0.55rem 0;
+        border-bottom: 1.5px solid var(--border-strong);
+      }
+
+      .summary-table td {
+        padding: 0.7rem 1.1rem 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      .summary-table th.num,
+      .summary-table td.num {
+        text-align: right;
+        padding-right: 0;
+      }
+
+      .summary-table td.rank {
+        font-family: var(--font-mono);
+        color: var(--ink-muted);
+        font-size: 0.8rem;
+      }
+
+      .summary-table td.cand-link a {
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .summary-table td.cand-link a:hover {
+        text-decoration: underline;
+      }
+
+      /* Semantic badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 0.16rem 0.5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .badge-strong {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+      }
+
+      .badge-worth-exploring {
+        color: var(--seam);
+        background: var(--seam-soft);
+        border-color: var(--seam-border);
+      }
+
+      .badge-speculative {
+        color: var(--ink-muted);
+        background: var(--recessed);
+        border-color: var(--border-strong);
+      }
+
+      .badge-dep {
+        color: var(--ink-secondary);
+        background: var(--recessed);
+        border-color: var(--border);
+      }
+
+      /* Candidate article */
+      .candidates-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4.5rem;
+      }
+
+      .candidate {
+        padding-top: 2.5rem;
+        border-top: 1px solid var(--border-strong);
+        scroll-margin-top: 4rem;
+      }
+
+      .candidate-head {
+        max-width: var(--measure);
+        margin-bottom: 1.5rem;
+      }
+
+      .candidate-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .candidate-rank {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-right: 0.25rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .candidate-title {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        margin: 0 0 1.15rem;
+      }
+
+      .thesis-grid {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.55rem 1.1rem;
+        margin: 0 0 1.15rem;
+      }
+
+      .thesis-term {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-muted);
+        padding-top: 0.24rem;
+      }
+
+      .thesis-def {
+        margin: 0;
+        color: var(--ink);
+        text-wrap: pretty;
+      }
+
+      .wins-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 1.25rem;
+      }
+
+      .wins-list li {
+        position: relative;
+        padding-left: 1rem;
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .wins-list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.58em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      /* Diagram breakout stage */
+      .diagram-stage {
+        margin: 1.75rem 0 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      .diagram-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        padding: 0.7rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--recessed);
+      }
+
+      .diagram-caption {
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        margin: 0;
+        max-width: 72ch;
+      }
+
+      .mode-group {
+        display: inline-flex;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .mode-btn {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 0.28rem 0.62rem;
+        border: 0;
+        background: transparent;
+        color: var(--ink-secondary);
+        cursor: pointer;
+      }
+
+      .mode-btn + .mode-btn {
+        border-left: 1px solid var(--border);
+      }
+
+      .mode-btn[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .diagram-panels {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .diagram-panels[data-view="before"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .diagram-panels[data-view="before"] .panel-after {
+        display: none;
+      }
+
+      .diagram-panels[data-view="after"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .diagram-panels[data-view="after"] .panel-before {
+        display: none;
+      }
+
+      @media (max-width: 960px) {
+        .diagram-panels {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .panel-after {
+          border-left: 0 !important;
+          border-top: 1px solid var(--border);
+        }
+      }
+
+      .diagram-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .panel-after {
+        border-left: 1px solid var(--border);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.55rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .panel-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+      }
+
+      .panel-label-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      .panel-before .panel-label-dot {
+        background: var(--leak);
+      }
+
+      .panel-after .panel-label-dot {
+        background: var(--accent);
+      }
+
+      .panel-stat {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .panel-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .tool-btn {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        padding: 0.16rem 0.44rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-secondary);
+        cursor: pointer;
+      }
+
+      .tool-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--ink);
+        background: var(--recessed);
+      }
+
+      .panel-body {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        background: var(--recessed);
+      }
+
+      /* SVG Viewport (Graph & Sequence) */
+      .svg-viewport {
+        position: relative;
+        width: 100%;
+        min-height: 320px;
+        max-height: 560px;
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        touch-action: pan-y;
+      }
+
+      .svg-viewport:active {
+        cursor: grabbing;
+      }
+
+      .svg-viewport svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 320px;
+      }
+
+      .hover-hint {
+        position: absolute;
+        left: 0.75rem;
+        bottom: 0.6rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--ink-secondary);
+        background: color-mix(in srgb, var(--surface) 92%, transparent);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.18rem 0.5rem;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 120ms ease;
+      }
+
+      .hover-hint.visible {
+        opacity: 1;
+      }
+
+      /* SVG semantic styling */
+      .g-node {
+        cursor: pointer;
+        transition: opacity 140ms ease;
+      }
+
+      .g-edge {
+        transition: opacity 140ms ease;
+      }
+
+      .svg-dimmed .g-node:not(.is-focused):not(.is-linked) {
+        opacity: 0.24;
+      }
+
+      .svg-dimmed .g-edge:not(.is-focused) {
+        opacity: 0.16;
+      }
+
+      .g-node.is-linked > rect.node-box {
+        stroke: var(--link-highlight) !important;
+        stroke-width: 2.5px !important;
+      }
+
+      .offline-fallback {
+        padding: 1.25rem;
+        font-size: 0.85rem;
+        color: var(--ink-secondary);
+      }
+
+      .offline-fallback ul {
+        margin: 0.5rem 0 0;
+        padding-left: 1.2rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      /* Layers cross-section renderer */
+      .layers-canvas {
+        padding: 1.25rem 1.35rem;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+      }
+
+      .layers-endpoint {
+        align-self: center;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        padding: 0.2rem 0.75rem;
+      }
+
+      .layers-arrow {
+        align-self: center;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        line-height: 1;
+        user-select: none;
+      }
+
+      .layer-band {
+        border-radius: var(--radius-md);
+        padding: 0.65rem 0.95rem;
+        border: 1px solid var(--border-strong);
+        border-left-width: 4px;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .layer-band.kind-shallow {
+        border-style: dashed;
+        border-left-style: solid;
+        border-color: var(--shallow-border);
+      }
+
+      .layer-band.kind-seam {
+        background: var(--seam-soft);
+        border-color: var(--seam-border);
+        border-style: dashed;
+      }
+
+      .layer-band.kind-adapter {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+      }
+
+      .layer-band.kind-deep {
+        background: var(--deep-bg);
+        color: var(--deep-fg);
+        border-color: var(--deep-container-border);
+        padding: 1.25rem 1.15rem;
+      }
+
+      .layer-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .layer-name {
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+
+      .layer-file {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      .layer-band.kind-deep .layer-file {
+        color: var(--deep-muted);
+      }
+
+      .layer-role {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--ink-secondary);
+      }
+
+      .layer-band.kind-deep .layer-role {
+        color: var(--deep-fg);
+        opacity: 0.92;
+      }
+
+      .layer-absorbed {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding-top: 0.5rem;
+        margin-top: 0.2rem;
+        border-top: 1px solid color-mix(in srgb, var(--deep-fg) 18%, transparent);
+      }
+
+      .absorbed-chip {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        padding: 0.14rem 0.46rem;
+        border-radius: var(--radius-sm);
+        background: color-mix(in srgb, var(--deep-fg) 12%, transparent);
+        color: var(--deep-muted);
+      }
+
+      /* Mass proportional renderer */
+      .mass-canvas {
+        padding: 1.25rem 1.35rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        align-items: end;
+      }
+
+      .mass-module {
+        display: flex;
+        flex-direction: column;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 1.5px solid var(--border-strong);
+        background: var(--surface);
+      }
+
+      .mass-module.kind-deep {
+        border-color: var(--deep-container-border);
+        border-width: 2px;
+      }
+
+      .mass-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.55rem 0.85rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .mass-name {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .mass-ratio {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mass-zone {
+        padding: 0.75rem 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .mass-interface {
+        background: var(--seam-soft);
+        border-bottom: 1.5px dashed var(--seam-border);
+      }
+
+      .mass-module.kind-deep .mass-interface {
+        background: var(--accent-soft);
+        border-bottom-color: var(--accent-border);
+      }
+
+      .mass-implementation {
+        background: var(--surface);
+      }
+
+      .mass-module.kind-deep .mass-implementation {
+        background: var(--deep-bg);
+        color: var(--deep-fg);
+      }
+
+      .mass-zone-label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        display: flex;
+        justify-content: space-between;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mass-module.kind-deep .mass-implementation .mass-zone-label {
+        color: var(--deep-muted);
+      }
+
+      .mass-items {
+        list-style: none;
+        margin: 0.15rem 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+        font-size: 0.82rem;
+        line-height: 1.38;
+      }
+
+      .mass-items li {
+        position: relative;
+        padding-left: 0.8rem;
+      }
+
+      .mass-items li::before {
+        content: "–";
+        position: absolute;
+        left: 0;
+        opacity: 0.55;
+      }
+
+      /* Evidence disclosure */
+      .evidence {
+        max-width: 78ch;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+
+      .evidence summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 0.65rem 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
+      }
+
+      .evidence summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .evidence summary::after {
+        content: "+";
+        font-size: 0.95rem;
+        color: var(--ink-muted);
+      }
+
+      .evidence[open] summary {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .evidence[open] summary::after {
+        content: "−";
+      }
+
+      .evidence-body {
+        padding: 0.9rem 1rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        font-size: 0.88rem;
+      }
+
+      .file-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .file-pill {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: var(--radius-sm);
+        background: var(--recessed);
+        border: 1px solid var(--border);
+        color: var(--ink);
+      }
+
+      .evidence-note {
+        margin: 0;
+        color: var(--ink-secondary);
+      }
+
+      .evidence-note strong {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-muted);
+        font-weight: 600;
+        margin-right: 0.5rem;
+      }
+
+      /* Fullscreen dialog */
+      dialog.lightbox {
+        width: min(96vw, 1500px);
+        height: min(92vh, 920px);
+        max-width: none;
+        max-height: none;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0;
+        overflow: hidden;
+      }
+
+      dialog.lightbox::backdrop {
+        background: rgba(12, 13, 15, 0.65);
+        backdrop-filter: blur(4px);
+      }
+
+      .lightbox-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .lightbox-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.7rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--recessed);
+      }
+
+      .lightbox-title {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .lightbox-stage {
+        flex: 1;
+        min-height: 0;
+        background: var(--recessed);
+        position: relative;
+      }
+
+      .lightbox-stage .svg-viewport {
+        height: 100%;
+        max-height: none;
+      }
+
+      .report-footer {
+        margin-top: 4rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      @media print {
+        :root {
+          --paper: #ffffff;
+          --surface: #ffffff;
+          --recessed: #f5f5f4;
+          --ink: #111111;
+          --ink-secondary: #333333;
+          --ink-muted: #555555;
+        }
+        .topbar,
+        .mode-group,
+        .panel-tools,
+        .hover-hint {
+          display: none !important;
+        }
+        .page {
+          padding: 0;
+        }
+        .candidate {
+          break-inside: avoid;
+        }
+        .svg-viewport {
+          max-height: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span class="topbar-repo" id="topbar-repo"></span>
+          <span class="topbar-date" id="topbar-date"></span>
+        </div>
+        <nav class="topbar-nav" id="topbar-nav" aria-label="Candidates"></nav>
+      </div>
+    </header>
+
+    <main class="page" id="app"></main>
+
+    <dialog class="lightbox" id="lightbox">
+      <div class="lightbox-shell">
+        <div class="lightbox-head">
+          <span class="lightbox-title" id="lightbox-title"></span>
+          <div class="panel-tools" id="lightbox-tools"></div>
+        </div>
+        <div class="lightbox-stage" id="lightbox-stage"></div>
+      </div>
+    </dialog>
+
+    <script id="report-data" type="application/json">{{REPORT_DATA}}</script>
+    <script>
+      (function () {
+        "use strict";
+
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const dataEl = document.getElementById("report-data");
+        const report = JSON.parse(dataEl.textContent);
+
+        const STRENGTH_LABEL = {
+          strong: "Strong",
+          "worth-exploring": "Worth exploring",
+          speculative: "Speculative",
+        };
+
+        const DEP_LABEL = {
+          "in-process": "in-process",
+          "local-substitutable": "local-substitutable",
+          "remote-owned": "remote-owned",
+          "true-external": "true-external",
+        };
+
+        const DIAGRAM_LABEL = {
+          graph: "Graph",
+          layers: "Layers",
+          mass: "Mass",
+          sequence: "Sequence",
+        };
+
+        function h(tag, attrs, ...children) {
+          const el = document.createElement(tag);
+          if (attrs) {
+            for (const [k, v] of Object.entries(attrs)) {
+              if (v === undefined || v === null || v === false) continue;
+              if (k === "class") el.className = v;
+              else if (k === "dataset") Object.assign(el.dataset, v);
+              else if (k.startsWith("on") && typeof v === "function") {
+                el.addEventListener(k.slice(2).toLowerCase(), v);
+              } else {
+                el.setAttribute(k, String(v));
+              }
+            }
+          }
+          for (const child of children.flat()) {
+            if (child === undefined || child === null || child === false) continue;
+            el.appendChild(
+              typeof child === "string" || typeof child === "number"
+                ? document.createTextNode(String(child))
+                : child,
+            );
+          }
+          return el;
+        }
+
+        function s(tag, attrs, ...children) {
+          const el = document.createElementNS(SVG_NS, tag);
+          if (attrs) {
+            for (const [k, v] of Object.entries(attrs)) {
+              if (v === undefined || v === null) continue;
+              el.setAttribute(k, String(v));
+            }
+          }
+          for (const child of children.flat()) {
+            if (child === undefined || child === null) continue;
+            el.appendChild(
+              typeof child === "string" || typeof child === "number"
+                ? document.createTextNode(String(child))
+                : child,
+            );
+          }
+          return el;
+        }
+
+        const measureCanvas = document.createElement("canvas");
+        const measureCtx = measureCanvas.getContext("2d");
+        function measureTextWidth(text, font) {
+          measureCtx.font = font;
+          return Math.ceil(measureCtx.measureText(String(text)).width);
+        }
+
+        function cssVar(name) {
+          return getComputedStyle(document.documentElement)
+            .getPropertyValue(name)
+            .trim();
+        }
+
+        // Theme management
+        function currentTheme() {
+          const explicit = document.documentElement.getAttribute("data-theme");
+          if (explicit) return explicit;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
+        function toggleTheme(btn) {
+          const next = currentTheme() === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          btn.textContent = next === "dark" ? "Light" : "Dark";
+          rerenderDynamicSvgs();
+        }
+
+        // Native viewBox pan & zoom controller
+        function attachPanZoom(viewport, svg, baseBox) {
+          let vb = { ...baseBox };
+          const apply = () => {
+            svg.setAttribute(
+              "viewBox",
+              `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`,
+            );
+          };
+          apply();
+
+          const zoom = (factor, cxRatio = 0.5, cyRatio = 0.5) => {
+            const newW = Math.max(baseBox.w * 0.25, Math.min(baseBox.w * 2.4, vb.w * factor));
+            const newH = Math.max(baseBox.h * 0.25, Math.min(baseBox.h * 2.4, vb.h * factor));
+            vb.x += (vb.w - newW) * cxRatio;
+            vb.y += (vb.h - newH) * cyRatio;
+            vb.w = newW;
+            vb.h = newH;
+            apply();
+          };
+
+          const reset = () => {
+            vb = { ...baseBox };
+            apply();
+          };
+
+          let dragging = false;
+          let startX = 0;
+          let startY = 0;
+          let startVbX = 0;
+          let startVbY = 0;
+
+          viewport.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0) return;
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            startVbX = vb.x;
+            startVbY = vb.y;
+            viewport.setPointerCapture(e.pointerId);
+          });
+
+          viewport.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const rect = viewport.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const scale = Math.max(vb.w / rect.width, vb.h / rect.height);
+            vb.x = startVbX - (e.clientX - startX) * scale;
+            vb.y = startVbY - (e.clientY - startY) * scale;
+            apply();
+          });
+
+          const endDrag = () => {
+            dragging = false;
+          };
+          viewport.addEventListener("pointerup", endDrag);
+          viewport.addEventListener("pointercancel", endDrag);
+
+          viewport.addEventListener(
+            "wheel",
+            (e) => {
+              if (!e.ctrlKey && !e.metaKey) return;
+              e.preventDefault();
+              const rect = viewport.getBoundingClientRect();
+              const cx = (e.clientX - rect.left) / rect.width;
+              const cy = (e.clientY - rect.top) / rect.height;
+              zoom(e.deltaY > 0 ? 1.12 : 0.89, cx, cy);
+            },
+            { passive: false },
+          );
+
+          return { zoomIn: () => zoom(0.82), zoomOut: () => zoom(1.22), reset };
+        }
+
+        // Lightbox helper
+        const lightbox = document.getElementById("lightbox");
+        const lightboxTitle = document.getElementById("lightbox-title");
+        const lightboxTools = document.getElementById("lightbox-tools");
+        const lightboxStage = document.getElementById("lightbox-stage");
+
+        function openLightbox(title, svgNode, baseBox) {
+          lightboxTitle.textContent = title;
+          lightboxTools.replaceChildren();
+          lightboxStage.replaceChildren();
+
+          const clone = svgNode.cloneNode(true);
+          clone.classList.remove("svg-dimmed");
+          const vp = h("div", { class: "svg-viewport" }, clone);
+          lightboxStage.appendChild(vp);
+          const ctl = attachPanZoom(vp, clone, baseBox);
+
+          lightboxTools.append(
+            h("button", { class: "tool-btn", type: "button", onClick: () => ctl.zoomOut() }, "−"),
+            h("button", { class: "tool-btn", type: "button", onClick: () => ctl.zoomIn() }, "+"),
+            h("button", { class: "tool-btn", type: "button", onClick: () => ctl.reset() }, "Fit"),
+            h(
+              "button",
+              { class: "tool-btn", type: "button", onClick: () => lightbox.close() },
+              "Close",
+            ),
+          );
+          lightbox.showModal();
+        }
+
+        // Shared SVG arrow markers + node palette
+        function nodeStyle(kind, isContainer) {
+          const palette = {
+            deep: isContainer
+              ? {
+                  fill: cssVar("--deep-container-bg"),
+                  stroke: cssVar("--deep-container-border"),
+                  strokeWidth: 2.2,
+                  dash: null,
+                  text: cssVar("--ink"),
+                  sub: cssVar("--ink-muted"),
+                  headerFill: cssVar("--deep-header-bg"),
+                  headerText: cssVar("--deep-header-fg"),
+                }
+              : {
+                  fill: cssVar("--deep-bg"),
+                  stroke: cssVar("--deep-container-border"),
+                  strokeWidth: 2,
+                  dash: null,
+                  text: cssVar("--deep-fg"),
+                  sub: cssVar("--deep-muted"),
+                },
+            shallow: {
+              fill: cssVar("--shallow-bg"),
+              stroke: cssVar("--shallow-border"),
+              strokeWidth: 1.25,
+              dash: "4 3",
+              text: cssVar("--ink"),
+              sub: cssVar("--ink-muted"),
+            },
+            seam: {
+              fill: cssVar("--seam-soft"),
+              stroke: cssVar("--seam"),
+              strokeWidth: 1.6,
+              dash: "6 4",
+              text: cssVar("--seam"),
+              sub: cssVar("--ink-muted"),
+            },
+            adapter: {
+              fill: cssVar("--accent-soft"),
+              stroke: cssVar("--accent"),
+              strokeWidth: 1.5,
+              dash: null,
+              text: cssVar("--accent"),
+              sub: cssVar("--ink-muted"),
+            },
+            test: {
+              fill: cssVar("--test-soft"),
+              stroke: cssVar("--test-accent"),
+              strokeWidth: 1.4,
+              dash: null,
+              text: cssVar("--test-accent"),
+              sub: cssVar("--ink-muted"),
+            },
+            external: {
+              fill: cssVar("--recessed"),
+              stroke: cssVar("--border-strong"),
+              strokeWidth: 1.2,
+              dash: "2 3",
+              text: cssVar("--ink-secondary"),
+              sub: cssVar("--ink-muted"),
+            },
+            caller: {
+              fill: cssVar("--surface"),
+              stroke: cssVar("--border-strong"),
+              strokeWidth: 1.4,
+              dash: null,
+              text: cssVar("--ink"),
+              sub: cssVar("--ink-muted"),
+            },
+            internal: {
+              fill: cssVar("--internal-bg"),
+              stroke: cssVar("--internal-border"),
+              strokeWidth: 1,
+              dash: "3 2",
+              text: cssVar("--ink-secondary"),
+              sub: cssVar("--ink-muted"),
+            },
+            module: {
+              fill: cssVar("--surface"),
+              stroke: cssVar("--border-strong"),
+              strokeWidth: 1.4,
+              dash: null,
+              text: cssVar("--ink"),
+              sub: cssVar("--ink-muted"),
+            },
+          };
+          return palette[kind || "module"] || palette.module;
+        }
+
+        function edgeStyle(kind) {
+          switch (kind) {
+            case "leak":
+              return { color: cssVar("--leak"), dash: "6 4", width: 2 };
+            case "seam":
+              return { color: cssVar("--seam"), dash: "5 4", width: 1.7 };
+            case "adapter":
+              return { color: cssVar("--accent"), dash: null, width: 1.6 };
+            case "test":
+              return { color: cssVar("--test-accent"), dash: "4 3", width: 1.5 };
+            case "return":
+              return { color: cssVar("--ink-muted"), dash: "5 4", width: 1.4 };
+            default:
+              return { color: cssVar("--edge"), dash: null, width: 1.5 };
+          }
+        }
+
+        function buildArrowDefs(prefix) {
+          const defs = s("defs");
+          const kinds = ["call", "leak", "seam", "adapter", "test", "return"];
+          for (const k of kinds) {
+            const st = edgeStyle(k);
+            const marker = s(
+              "marker",
+              {
+                id: `${prefix}-arr-${k}`,
+                viewBox: "0 0 10 8",
+                refX: "8.5",
+                refY: "4",
+                markerWidth: "8",
+                markerHeight: "6.5",
+                orient: "auto-start-reverse",
+              },
+              s("path", { d: "M 0 0.8 L 8.5 4 L 0 7.2 z", fill: st.color }),
+            );
+            defs.appendChild(marker);
+          }
+          return defs;
+        }
+
+        function roundedPolylinePath(points, radius = 6) {
+          if (points.length < 2) return "";
+          if (points.length === 2) {
+            return `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`;
+          }
+          let d = `M ${points[0].x} ${points[0].y}`;
+          for (let i = 1; i < points.length - 1; i++) {
+            const prev = points[i - 1];
+            const curr = points[i];
+            const next = points[i + 1];
+            const dx1 = curr.x - prev.x;
+            const dy1 = curr.y - prev.y;
+            const len1 = Math.hypot(dx1, dy1);
+            const dx2 = next.x - curr.x;
+            const dy2 = next.y - curr.y;
+            const len2 = Math.hypot(dx2, dy2);
+            const r = Math.min(radius, len1 / 2, len2 / 2);
+            if (r < 1) {
+              d += ` L ${curr.x} ${curr.y}`;
+              continue;
+            }
+            const p1x = curr.x - (dx1 / len1) * r;
+            const p1y = curr.y - (dy1 / len1) * r;
+            const p2x = curr.x + (dx2 / len2) * r;
+            const p2y = curr.y + (dy2 / len2) * r;
+            d += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
+          }
+          const last = points[points.length - 1];
+          d += ` L ${last.x} ${last.y}`;
+          return d;
+        }
+
+        function longestSegmentMidpoint(points) {
+          let bestLen = -1;
+          let mid = points[0];
+          for (let i = 0; i < points.length - 1; i++) {
+            const a = points[i];
+            const b = points[i + 1];
+            const len = Math.hypot(b.x - a.x, b.y - a.y);
+            if (len > bestLen) {
+              bestLen = len;
+              mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            }
+          }
+          return mid;
+        }
+
+        // Dynamic SVG re-render registry (for theme toggles)
+        const dynamicRenderers = [];
+        function rerenderDynamicSvgs() {
+          for (const fn of dynamicRenderers) fn();
+        }
+
+        // 1. GRAPH RENDERER (elkjs + custom SVG + cross-panel hover)
+        function countGraphNodes(nodes) {
+          let external = 0;
+          let internal = 0;
+          for (const n of nodes) {
+            if (n.kind === "internal") internal += 1;
+            else external += 1;
+            if (n.children) {
+              const sub = countGraphNodes(n.children);
+              external += sub.external;
+              internal += sub.internal;
+            }
+          }
+          return { external, internal };
+        }
+
+        function indexGraphNodes(nodes, map = new Map()) {
+          for (const n of nodes) {
+            map.set(n.id, n);
+            if (n.children) indexGraphNodes(n.children, map);
+          }
+          return map;
+        }
+
+        function createGraphPanel(sideData, sideName, candidateId, linkBus) {
+          const panel = h("div", { class: `diagram-panel panel-${sideName}` });
+          const counts = countGraphNodes(sideData.nodes);
+          const edgeCount = sideData.edges.length;
+          const statParts = [`${counts.external} ${counts.external === 1 ? "module" : "modules"}`];
+          if (counts.internal > 0) statParts.push(`${counts.internal} internal`);
+          statParts.push(`${edgeCount} ${edgeCount === 1 ? "edge" : "edges"}`);
+
+          const tools = h("div", { class: "panel-tools" });
+          const head = h(
+            "div",
+            { class: "panel-head" },
+            h(
+              "span",
+              { class: "panel-label" },
+              h("span", { class: "panel-label-dot" }),
+              sideName,
+              h("span", { class: "panel-stat" }, `· ${statParts.join(", ")}`),
+            ),
+            tools,
+          );
+          const body = h("div", { class: "panel-body" });
+          panel.append(head, body);
+
+          const render = async () => {
+            body.replaceChildren();
+            tools.replaceChildren();
+
+            if (typeof window.ELK !== "function") {
+              const list = h(
+                "ul",
+                null,
+                sideData.edges.map((e) =>
+                  h("li", null, `${e.from} -> ${e.to}${e.label ? ` (${e.label})` : ""}`),
+                ),
+              );
+              body.appendChild(
+                h(
+                  "div",
+                  { class: "offline-fallback" },
+                  "ELK layout engine could not load (offline or CDN blocked). Structural edges:",
+                  list,
+                ),
+              );
+              return;
+            }
+
+            const titleFont = `600 13px ${cssVar("--font-sans")}`;
+            const subFont = `400 11px ${cssVar("--font-mono")}`;
+            const edgeFont = `500 11px ${cssVar("--font-mono")}`;
+
+            const dir = sideData.direction === "LR" ? "RIGHT" : "DOWN";
+            const nodeIndex = indexGraphNodes(sideData.nodes);
+
+            const toElkNode = (n) => {
+              const hasChildren = Array.isArray(n.children) && n.children.length > 0;
+              const labelW = measureTextWidth(n.label, titleFont);
+              const subW = n.subtitle ? measureTextWidth(n.subtitle, subFont) : 0;
+              const contentW = Math.max(labelW, subW);
+
+              if (hasChildren) {
+                return {
+                  id: n.id,
+                  layoutOptions: {
+                    "elk.padding": `[top=${n.subtitle ? 58 : 44},left=18,bottom=18,right=18]`,
+                    "elk.spacing.nodeNode": "18",
+                    "elk.layered.spacing.nodeNodeBetweenLayers": "28",
+                    "elk.nodeSize.minimum": `(${Math.max(180, contentW + 44)}, 96)`,
+                    "elk.nodeSize.constraints": "MINIMUM_SIZE",
+                  },
+                  children: n.children.map(toElkNode),
+                };
+              }
+              return {
+                id: n.id,
+                width: Math.max(124, contentW + 30),
+                height: n.subtitle ? 56 : 40,
+              };
+            };
+
+            const elkGraph = {
+              id: `${candidateId}-${sideName}`,
+              layoutOptions: {
+                "elk.algorithm": "layered",
+                "elk.direction": dir,
+                "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+                "elk.edgeRouting": "ORTHOGONAL",
+                "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+                "elk.spacing.nodeNode": "28",
+                "elk.spacing.edgeNode": "20",
+                "elk.spacing.edgeEdge": "14",
+                "elk.layered.spacing.nodeNodeBetweenLayers": dir === "RIGHT" ? "44" : "46",
+                "elk.layered.spacing.edgeNodeBetweenLayers": "22",
+                "elk.padding": "[top=20,left=20,bottom=20,right=20]",
+              },
+              children: sideData.nodes.map(toElkNode),
+              edges: sideData.edges.map((e, i) => ({
+                id: `e${i}`,
+                sources: [e.from],
+                targets: [e.to],
+                labels: e.label
+                  ? [
+                      {
+                        text: e.label,
+                        width: measureTextWidth(e.label, edgeFont) + 20 + (e.step ? 20 : 0),
+                        height: 22,
+                      },
+                    ]
+                  : [],
+              })),
+            };
+
+            const elk = new window.ELK();
+            const layout = await elk.layout(elkGraph);
+
+            const pad = 20;
+            const baseBox = {
+              x: -pad,
+              y: -pad,
+              w: Math.max(320, (layout.width || 320) + pad * 2),
+              h: Math.max(220, (layout.height || 220) + pad * 2),
+            };
+
+            const prefix = `${candidateId}-${sideName}`;
+            const svg = s("svg", {
+              role: "img",
+              "aria-label": `${sideName} architecture graph`,
+            });
+            svg.appendChild(buildArrowDefs(prefix));
+
+            const containerLayer = s("g", { class: "layer-containers" });
+            const edgeLayer = s("g", { class: "layer-edges" });
+            const leafLayer = s("g", { class: "layer-leaves" });
+            const labelLayer = s("g", { class: "layer-edge-labels" });
+            svg.append(containerLayer, edgeLayer, leafLayer, labelLayer);
+
+            const nodeEls = new Map();
+            const edgeEls = [];
+
+            const drawNode = (elkNode, ox, oy) => {
+              const meta = nodeIndex.get(elkNode.id);
+              const absX = ox + (elkNode.x || 0);
+              const absY = oy + (elkNode.y || 0);
+              const w = elkNode.width || 120;
+              const hgt = elkNode.height || 44;
+              const isContainer =
+                Array.isArray(elkNode.children) && elkNode.children.length > 0;
+              const st = nodeStyle(meta?.kind, isContainer);
+
+              const g = s("g", {
+                class: "g-node",
+                "data-node-id": elkNode.id,
+              });
+
+              if (isContainer) {
+                const headerH = meta?.subtitle ? 44 : 32;
+                g.appendChild(
+                  s("rect", {
+                    class: "node-box",
+                    x: absX,
+                    y: absY,
+                    width: w,
+                    height: hgt,
+                    rx: 9,
+                    fill: st.fill,
+                    stroke: st.stroke,
+                    "stroke-width": st.strokeWidth,
+                    "stroke-dasharray": st.dash || undefined,
+                  }),
+                );
+                if (st.headerFill) {
+                  g.appendChild(
+                    s("path", {
+                      d: `M ${absX + 9} ${absY} H ${absX + w - 9} Q ${absX + w} ${absY} ${absX + w} ${absY + 9} V ${absY + headerH} H ${absX} V ${absY + 9} Q ${absX} ${absY} ${absX + 9} ${absY} Z`,
+                      fill: st.headerFill,
+                    }),
+                  );
+                }
+                g.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: absX + 14,
+                      y: absY + (meta?.subtitle ? 19 : 20),
+                      fill: st.headerText || st.text,
+                      "font-family": cssVar("--font-sans"),
+                      "font-size": "13",
+                      "font-weight": "600",
+                    },
+                    meta?.label || elkNode.id,
+                  ),
+                );
+                if (meta?.subtitle) {
+                  g.appendChild(
+                    s(
+                      "text",
+                      {
+                        x: absX + 14,
+                        y: absY + 34,
+                        fill: st.headerFill ? cssVar("--deep-header-muted") : st.sub,
+                        "font-family": cssVar("--font-mono"),
+                        "font-size": "10.5",
+                      },
+                      meta.subtitle,
+                    ),
+                  );
+                }
+                containerLayer.appendChild(g);
+                for (const child of elkNode.children) {
+                  drawNode(child, absX, absY);
+                }
+              } else {
+                g.appendChild(
+                  s("rect", {
+                    class: "node-box",
+                    x: absX,
+                    y: absY,
+                    width: w,
+                    height: hgt,
+                    rx: meta?.kind === "seam" ? 4 : 7,
+                    fill: st.fill,
+                    stroke: st.stroke,
+                    "stroke-width": st.strokeWidth,
+                    "stroke-dasharray": st.dash || undefined,
+                  }),
+                );
+                g.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: absX + w / 2,
+                      y: absY + (meta?.subtitle ? hgt / 2 - 6 : hgt / 2 + 4.5),
+                      "text-anchor": "middle",
+                      fill: st.text,
+                      "font-family": cssVar("--font-sans"),
+                      "font-size": meta?.kind === "internal" ? "11.5" : "13",
+                      "font-weight": meta?.kind === "internal" ? "500" : "600",
+                    },
+                    meta?.label || elkNode.id,
+                  ),
+                );
+                if (meta?.subtitle) {
+                  g.appendChild(
+                    s(
+                      "text",
+                      {
+                        x: absX + w / 2,
+                        y: absY + hgt / 2 + 11,
+                        "text-anchor": "middle",
+                        fill: st.sub,
+                        "font-family": cssVar("--font-mono"),
+                        "font-size": "10.5",
+                      },
+                      meta.subtitle,
+                    ),
+                  );
+                }
+                leafLayer.appendChild(g);
+              }
+
+              nodeEls.set(elkNode.id, { el: g, meta });
+            };
+
+            for (const child of layout.children || []) {
+              drawNode(child, 0, 0);
+            }
+
+            // Collect offsets for nested edges
+            const containerOffsets = new Map();
+            const collectOffsets = (elkNode, ox, oy) => {
+              const absX = ox + (elkNode.x || 0);
+              const absY = oy + (elkNode.y || 0);
+              containerOffsets.set(elkNode.id, { x: absX, y: absY });
+              for (const child of elkNode.children || []) {
+                collectOffsets(child, absX, absY);
+              }
+            };
+            containerOffsets.set(layout.id, { x: 0, y: 0 });
+            for (const child of layout.children || []) {
+              collectOffsets(child, 0, 0);
+            }
+
+            const drawEdgesFrom = (containerNode, ox, oy) => {
+              for (const elkEdge of containerNode.edges || []) {
+                const idx = Number(elkEdge.id.slice(1));
+                const meta = sideData.edges[idx];
+                const kind = meta?.kind || "call";
+                const st = edgeStyle(kind);
+                const g = s("g", {
+                  class: "g-edge",
+                  "data-from": meta.from,
+                  "data-to": meta.to,
+                });
+
+                const pts = [];
+                for (const sec of elkEdge.sections || []) {
+                  pts.push({ x: ox + sec.startPoint.x, y: oy + sec.startPoint.y });
+                  for (const bp of sec.bendPoints || []) {
+                    pts.push({ x: ox + bp.x, y: oy + bp.y });
+                  }
+                  pts.push({ x: ox + sec.endPoint.x, y: oy + sec.endPoint.y });
+                }
+
+                if (pts.length >= 2) {
+                  g.appendChild(
+                    s("path", {
+                      d: roundedPolylinePath(pts, 6),
+                      fill: "none",
+                      stroke: st.color,
+                      "stroke-width": st.width,
+                      "stroke-dasharray": st.dash || undefined,
+                      "marker-end": `url(#${prefix}-arr-${kind})`,
+                    }),
+                  );
+
+                  const mid = longestSegmentMidpoint(pts);
+                  const lblG = s("g", { class: "g-edge" });
+                  if (meta?.label) {
+                    const elkLbl = elkEdge.labels && elkEdge.labels[0];
+                    const lx = elkLbl && elkLbl.x !== undefined
+                      ? ox + elkLbl.x + (elkLbl.width || 0) / 2
+                      : mid.x;
+                    const ly = elkLbl && elkLbl.y !== undefined
+                      ? oy + elkLbl.y + (elkLbl.height || 0) / 2
+                      : mid.y;
+                    const textW = measureTextWidth(meta.label, edgeFont);
+                    const stepOffset = meta.step ? 20 : 0;
+                    const pillW = textW + 18 + stepOffset;
+                    const pillH = 22;
+                    const pillLeft = lx - pillW / 2;
+
+                    lblG.appendChild(
+                      s("rect", {
+                        x: pillLeft,
+                        y: ly - pillH / 2,
+                        width: pillW,
+                        height: pillH,
+                        rx: 4,
+                        fill: kind === "leak" ? cssVar("--leak-soft") : cssVar("--surface"),
+                        stroke: kind === "leak" ? cssVar("--leak-border") : cssVar("--border-strong"),
+                        "stroke-width": 1,
+                      }),
+                    );
+                    if (meta.step) {
+                      lblG.appendChild(
+                        s("circle", {
+                          cx: pillLeft + 11,
+                          cy: ly,
+                          r: 7,
+                          fill: st.color,
+                        }),
+                      );
+                      lblG.appendChild(
+                        s(
+                          "text",
+                          {
+                            x: pillLeft + 11,
+                            y: ly + 3.5,
+                            "text-anchor": "middle",
+                            fill: cssVar("--surface"),
+                            "font-family": cssVar("--font-mono"),
+                            "font-size": "9.5",
+                            "font-weight": "600",
+                          },
+                          String(meta.step),
+                        ),
+                      );
+                    }
+                    lblG.appendChild(
+                      s(
+                        "text",
+                        {
+                          x: meta.step ? pillLeft + 23 + textW / 2 : lx,
+                          y: ly + 3.5,
+                          "text-anchor": "middle",
+                          fill: kind === "leak" ? cssVar("--leak") : cssVar("--ink-secondary"),
+                          "font-family": cssVar("--font-mono"),
+                          "font-size": "10.5",
+                          "font-weight": "500",
+                        },
+                        meta.label,
+                      ),
+                    );
+                    labelLayer.appendChild(lblG);
+                    edgeEls.push({ g, lblG, from: meta.from, to: meta.to });
+                  } else if (meta?.step) {
+                    lblG.appendChild(
+                      s("circle", {
+                        cx: mid.x,
+                        cy: mid.y,
+                        r: 8,
+                        fill: st.color,
+                      }),
+                    );
+                    lblG.appendChild(
+                      s(
+                        "text",
+                        {
+                          x: mid.x,
+                          y: mid.y + 3.5,
+                          "text-anchor": "middle",
+                          fill: cssVar("--surface"),
+                          "font-family": cssVar("--font-mono"),
+                          "font-size": "9.5",
+                          "font-weight": "600",
+                        },
+                        String(meta.step),
+                      ),
+                    );
+                    labelLayer.appendChild(lblG);
+                    edgeEls.push({ g, lblG, from: meta.from, to: meta.to });
+                  } else {
+                    edgeEls.push({ g, lblG: null, from: meta.from, to: meta.to });
+                  }
+                }
+                edgeLayer.appendChild(g);
+              }
+              for (const child of containerNode.children || []) {
+                const pos = containerOffsets.get(child.id) || { x: ox, y: oy };
+                drawEdgesFrom(child, pos.x, pos.y);
+              }
+            };
+            drawEdgesFrom(layout, 0, 0);
+
+            const hint = h("div", { class: "hover-hint" });
+            const viewport = h("div", { class: "svg-viewport" }, svg, hint);
+            body.appendChild(viewport);
+
+            const ctl = attachPanZoom(viewport, svg, baseBox);
+            tools.append(
+              h("button", { class: "tool-btn", type: "button", title: "Zoom out", onClick: () => ctl.zoomOut() }, "−"),
+              h("button", { class: "tool-btn", type: "button", title: "Zoom in", onClick: () => ctl.zoomIn() }, "+"),
+              h("button", { class: "tool-btn", type: "button", title: "Reset view", onClick: () => ctl.reset() }, "Fit"),
+              h(
+                "button",
+                {
+                  class: "tool-btn",
+                  type: "button",
+                  title: "Expand fullscreen",
+                  onClick: () =>
+                    openLightbox(`${sideName.toUpperCase()} — ${candidateId}`, svg, baseBox),
+                },
+                "Expand",
+              ),
+            );
+
+            // Local focus + cross-panel hover linking
+            const clearLocal = () => {
+              svg.classList.remove("svg-dimmed");
+              for (const { el } of nodeEls.values()) {
+                el.classList.remove("is-focused", "is-linked");
+              }
+              for (const { g, lblG } of edgeEls) {
+                g.classList.remove("is-focused");
+                if (lblG) lblG.classList.remove("is-focused");
+              }
+              hint.classList.remove("visible");
+            };
+
+            const highlightLinked = (targetIds, message) => {
+              clearLocal();
+              if (!targetIds || targetIds.length === 0) return;
+              let matched = false;
+              for (const id of targetIds) {
+                const entry = nodeEls.get(id);
+                if (entry) {
+                  entry.el.classList.add("is-linked");
+                  matched = true;
+                }
+              }
+              if (matched) {
+                svg.classList.add("svg-dimmed");
+                if (message) {
+                  hint.textContent = message;
+                  hint.classList.add("visible");
+                }
+              }
+            };
+
+            linkBus.register(sideName, highlightLinked, clearLocal);
+
+            for (const [id, { el, meta }] of nodeEls.entries()) {
+              el.addEventListener("pointerenter", () => {
+                svg.classList.add("svg-dimmed");
+                el.classList.add("is-focused");
+                const connected = new Set([id]);
+                for (const edge of edgeEls) {
+                  if (edge.from === id || edge.to === id) {
+                    edge.g.classList.add("is-focused");
+                    if (edge.lblG) edge.lblG.classList.add("is-focused");
+                    connected.add(edge.from);
+                    connected.add(edge.to);
+                  }
+                }
+                for (const cid of connected) {
+                  const target = nodeEls.get(cid);
+                  if (target) target.el.classList.add("is-focused");
+                }
+                linkBus.notifyHover(sideName, id, meta);
+              });
+
+              el.addEventListener("pointerleave", () => {
+                clearLocal();
+                linkBus.notifyClear();
+              });
+            }
+          };
+
+          dynamicRenderers.push(render);
+          return { panel, render };
+        }
+
+        function createLinkBus(beforeData, afterData) {
+          const handlers = {};
+          const beforeMap = indexGraphNodes(beforeData.nodes);
+          const afterMap = indexGraphNodes(afterData.nodes);
+          const absorbedMap = new Map();
+          for (const [id, node] of beforeMap.entries()) {
+            if (node.absorbedInto) {
+              if (!absorbedMap.has(node.absorbedInto)) {
+                absorbedMap.set(node.absorbedInto, []);
+              }
+              absorbedMap.get(node.absorbedInto).push(id);
+            }
+          }
+
+          return {
+            register(side, onLink, onClear) {
+              handlers[side] = { onLink, onClear };
+            },
+            notifyHover(fromSide, nodeId, meta) {
+              const other = fromSide === "before" ? "after" : "before";
+              if (!handlers[other]) return;
+              if (fromSide === "before") {
+                if (meta?.absorbedInto && afterMap.has(meta.absorbedInto)) {
+                  const target = afterMap.get(meta.absorbedInto);
+                  handlers[other].onLink(
+                    [meta.absorbedInto],
+                    `Absorbs ${meta.label} → ${target.label}`,
+                  );
+                } else if (afterMap.has(nodeId)) {
+                  handlers[other].onLink([nodeId], `Preserved: ${meta.label}`);
+                }
+              } else {
+                const absorbed = absorbedMap.get(nodeId) || [];
+                if (absorbed.length > 0) {
+                  handlers[other].onLink(
+                    absorbed,
+                    `Absorbed into ${meta.label} (${absorbed.length})`,
+                  );
+                } else if (beforeMap.has(nodeId)) {
+                  handlers[other].onLink([nodeId], `Preserved: ${meta.label}`);
+                }
+              }
+            },
+            notifyClear() {
+              for (const hnd of Object.values(handlers)) hnd.onClear();
+            },
+          };
+        }
+
+        // 2. LAYERS CROSS-SECTION RENDERER (HTML/CSS)
+        function createLayersPanel(sideData, sideName) {
+          const panel = h("div", { class: `diagram-panel panel-${sideName}` });
+          const head = h(
+            "div",
+            { class: "panel-head" },
+            h(
+              "span",
+              { class: "panel-label" },
+              h("span", { class: "panel-label-dot" }),
+              sideName,
+              h(
+                "span",
+                { class: "panel-stat" },
+                `· ${sideData.layers.length} ${sideData.layers.length === 1 ? "layer" : "layers"}`,
+              ),
+            ),
+          );
+
+          const canvas = h("div", { class: "layers-canvas" });
+          if (sideData.caller) {
+            canvas.append(
+              h("div", { class: "layers-endpoint" }, sideData.caller),
+              h("div", { class: "layers-arrow", "aria-hidden": "true" }, "↓"),
+            );
+          }
+
+          sideData.layers.forEach((layer, idx) => {
+            const band = h(
+              "div",
+              { class: `layer-band kind-${layer.kind || "module"}` },
+              h(
+                "div",
+                { class: "layer-top" },
+                h("span", { class: "layer-name" }, layer.name),
+                layer.file ? h("span", { class: "layer-file" }, layer.file) : null,
+              ),
+              h("p", { class: "layer-role" }, layer.role),
+              layer.absorbed
+                ? h(
+                    "div",
+                    { class: "layer-absorbed" },
+                    layer.absorbed.map((chip) =>
+                      h("span", { class: "absorbed-chip" }, chip),
+                    ),
+                  )
+                : null,
+            );
+            canvas.appendChild(band);
+            if (idx < sideData.layers.length - 1) {
+              canvas.appendChild(
+                h("div", { class: "layers-arrow", "aria-hidden": "true" }, "↓"),
+              );
+            }
+          });
+
+          if (sideData.target) {
+            canvas.append(
+              h("div", { class: "layers-arrow", "aria-hidden": "true" }, "↓"),
+              h("div", { class: "layers-endpoint" }, sideData.target),
+            );
+          }
+
+          panel.append(head, h("div", { class: "panel-body" }, canvas));
+          return panel;
+        }
+
+        // 3. MASS PROPORTIONAL RENDERER (HTML/CSS)
+        function createMassPanel(sideData, sideName) {
+          const panel = h("div", { class: `diagram-panel panel-${sideName}` });
+          const totalExposed = sideData.modules.reduce((acc, m) => acc + m.interface.length, 0);
+          const totalHidden = sideData.modules.reduce((acc, m) => acc + m.implementation.length, 0);
+
+          const head = h(
+            "div",
+            { class: "panel-head" },
+            h(
+              "span",
+              { class: "panel-label" },
+              h("span", { class: "panel-label-dot" }),
+              sideName,
+              h(
+                "span",
+                { class: "panel-stat" },
+                `· ${totalExposed} exposed / ${totalHidden} hidden`,
+              ),
+            ),
+          );
+
+          const canvas = h(
+            "div",
+            { class: "mass-canvas" },
+            sideData.modules.map((mod) => {
+              const ifaceMinH = Math.max(68, 44 + mod.interface.length * 26);
+              const implMinH = Math.max(68, 44 + mod.implementation.length * 26);
+              return h(
+                "div",
+                { class: `mass-module kind-${mod.kind || "module"}` },
+                h(
+                  "div",
+                  { class: "mass-header" },
+                  h("span", { class: "mass-name" }, mod.name),
+                  h(
+                    "span",
+                    { class: "mass-ratio" },
+                    `${mod.interface.length}:${mod.implementation.length}`,
+                  ),
+                ),
+                h(
+                  "div",
+                  {
+                    class: "mass-zone mass-interface",
+                    style: `min-height: ${ifaceMinH}px`,
+                  },
+                  h(
+                    "div",
+                    { class: "mass-zone-label" },
+                    h("span", null, "Interface"),
+                    h("span", null, `${mod.interface.length}`),
+                  ),
+                  h(
+                    "ul",
+                    { class: "mass-items" },
+                    mod.interface.map((item) => h("li", null, item)),
+                  ),
+                ),
+                h(
+                  "div",
+                  {
+                    class: "mass-zone mass-implementation",
+                    style: `min-height: ${implMinH}px`,
+                  },
+                  h(
+                    "div",
+                    { class: "mass-zone-label" },
+                    h("span", null, "Implementation"),
+                    h("span", null, `${mod.implementation.length}`),
+                  ),
+                  h(
+                    "ul",
+                    { class: "mass-items" },
+                    mod.implementation.map((item) => h("li", null, item)),
+                  ),
+                ),
+              );
+            }),
+          );
+
+          panel.append(head, h("div", { class: "panel-body" }, canvas));
+          return panel;
+        }
+
+        // 4. SEQUENCE RENDERER (deterministic SVG)
+        function createSequencePanel(sideData, sideName, candidateId) {
+          const panel = h("div", { class: `diagram-panel panel-${sideName}` });
+          const tools = h("div", { class: "panel-tools" });
+          const head = h(
+            "div",
+            { class: "panel-head" },
+            h(
+              "span",
+              { class: "panel-label" },
+              h("span", { class: "panel-label-dot" }),
+              sideName,
+              h(
+                "span",
+                { class: "panel-stat" },
+                `· ${sideData.steps.length} ${sideData.steps.length === 1 ? "step" : "steps"}`,
+              ),
+            ),
+            tools,
+          );
+          const body = h("div", { class: "panel-body" });
+          panel.append(head, body);
+
+          const render = () => {
+            body.replaceChildren();
+            tools.replaceChildren();
+
+            const titleFont = `600 12.5px ${cssVar("--font-sans")}`;
+            const subFont = `400 10.5px ${cssVar("--font-mono")}`;
+            const msgFont = `500 11.5px ${cssVar("--font-mono")}`;
+            const noteFont = `400 10.5px ${cssVar("--font-sans")}`;
+
+            const participants = sideData.participants;
+            const pIndex = new Map();
+            const boxes = participants.map((p, i) => {
+              pIndex.set(p.id, i);
+              const w = Math.max(
+                114,
+                Math.max(
+                  measureTextWidth(p.label, titleFont),
+                  p.subtitle ? measureTextWidth(p.subtitle, subFont) : 0,
+                ) + 26,
+              );
+              const hgt = p.subtitle ? 48 : 36;
+              return { p, w, hgt };
+            });
+
+            // Compute minimum gap between consecutive participant centers
+            const gaps = new Array(Math.max(0, participants.length - 1)).fill(0);
+            for (let i = 0; i < gaps.length; i++) {
+              gaps[i] = (boxes[i].w + boxes[i + 1].w) / 2 + 28;
+            }
+            for (const step of sideData.steps) {
+              const a = pIndex.get(step.from);
+              const b = pIndex.get(step.to);
+              if (a === b) continue;
+              const lo = Math.min(a, b);
+              const hi = Math.max(a, b);
+              const span = hi - lo;
+              const needed = measureTextWidth(step.label, msgFont) + 54;
+              const current = gaps.slice(lo, hi).reduce((acc, g) => acc + g, 0);
+              if (needed > current) {
+                const extra = (needed - current) / span;
+                for (let k = lo; k < hi; k++) gaps[k] += extra;
+              }
+            }
+
+            const marginX = 28;
+            const headerY = 20;
+            const maxHeaderH = Math.max(...boxes.map((b) => b.hgt));
+            const centers = [];
+            let curX = marginX + boxes[0].w / 2;
+            centers.push(curX);
+            for (let i = 0; i < gaps.length; i++) {
+              curX += gaps[i];
+              centers.push(curX);
+            }
+
+            // Extra right space for self-calls or notes on rightmost participant
+            let rightEdge = centers[centers.length - 1] + boxes[boxes.length - 1].w / 2 + marginX;
+            const rowStep = 50;
+            const startY = headerY + maxHeaderH + 34;
+
+            for (const step of sideData.steps) {
+              const fromIdx = pIndex.get(step.from);
+              const toIdx = pIndex.get(step.to);
+              if (fromIdx === toIdx) {
+                const selfRight =
+                  centers[fromIdx] + 42 + measureTextWidth(step.label, msgFont) + 28;
+                const noteExtra = step.note
+                  ? measureTextWidth(step.note, noteFont) + 26
+                  : 0;
+                rightEdge = Math.max(rightEdge, selfRight + noteExtra);
+              } else if (step.note) {
+                const maxIdx = Math.max(fromIdx, toIdx);
+                const noteEnd =
+                  centers[maxIdx] + 24 + measureTextWidth(step.note, noteFont) + 26;
+                rightEdge = Math.max(rightEdge, noteEnd);
+              }
+            }
+
+            const totalH = startY + sideData.steps.length * rowStep + 26;
+            const baseBox = { x: 0, y: 0, w: Math.max(360, rightEdge), h: totalH };
+
+            const prefix = `${candidateId}-${sideName}-seq`;
+            const svg = s("svg", {
+              role: "img",
+              "aria-label": `${sideName} sequence diagram`,
+            });
+            svg.appendChild(buildArrowDefs(prefix));
+
+            // Lifelines
+            boxes.forEach((b, i) => {
+              const cx = centers[i];
+              svg.appendChild(
+                s("line", {
+                  x1: cx,
+                  y1: headerY + b.hgt,
+                  x2: cx,
+                  y2: totalH - 18,
+                  stroke: cssVar("--border-strong"),
+                  "stroke-width": 1.25,
+                  "stroke-dasharray": "4 4",
+                }),
+              );
+            });
+
+            // Participant headers
+            boxes.forEach((b, i) => {
+              const cx = centers[i];
+              const st = nodeStyle(b.p.kind, false);
+              const g = s("g");
+              g.appendChild(
+                s("rect", {
+                  x: cx - b.w / 2,
+                  y: headerY,
+                  width: b.w,
+                  height: b.hgt,
+                  rx: b.p.kind === "seam" ? 4 : 7,
+                  fill: st.fill,
+                  stroke: st.stroke,
+                  "stroke-width": st.strokeWidth,
+                  "stroke-dasharray": st.dash || undefined,
+                }),
+              );
+              g.appendChild(
+                s(
+                  "text",
+                  {
+                    x: cx,
+                    y: headerY + (b.p.subtitle ? 19 : 22),
+                    "text-anchor": "middle",
+                    fill: st.text,
+                    "font-family": cssVar("--font-sans"),
+                    "font-size": "12.5",
+                    "font-weight": "600",
+                  },
+                  b.p.label,
+                ),
+              );
+              if (b.p.subtitle) {
+                g.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: cx,
+                      y: headerY + 35,
+                      "text-anchor": "middle",
+                      fill: st.sub,
+                      "font-family": cssVar("--font-mono"),
+                      "font-size": "10",
+                    },
+                    b.p.subtitle,
+                  ),
+                );
+              }
+              svg.appendChild(g);
+            });
+
+            // Steps
+            sideData.steps.forEach((step, idx) => {
+              const y = startY + idx * rowStep;
+              const fromIdx = pIndex.get(step.from);
+              const toIdx = pIndex.get(step.to);
+              const x1 = centers[fromIdx];
+              const x2 = centers[toIdx];
+              const kind = step.kind || "call";
+              const st = edgeStyle(kind);
+
+              if (fromIdx === toIdx) {
+                const loopW = 36;
+                const loopH = 22;
+                svg.appendChild(
+                  s("path", {
+                    d: `M ${x1} ${y - 6} H ${x1 + loopW} V ${y + loopH - 6} H ${x1 + 3}`,
+                    fill: "none",
+                    stroke: st.color,
+                    "stroke-width": st.width,
+                    "stroke-dasharray": st.dash || undefined,
+                    "marker-end": `url(#${prefix}-arr-${kind})`,
+                  }),
+                );
+                // Step badge
+                svg.appendChild(
+                  s("circle", { cx: x1, cy: y - 6, r: 8, fill: st.color }),
+                );
+                svg.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: x1,
+                      y: y - 2.5,
+                      "text-anchor": "middle",
+                      fill: cssVar("--surface"),
+                      "font-family": cssVar("--font-mono"),
+                      "font-size": "9.5",
+                      "font-weight": "600",
+                    },
+                    String(idx + 1),
+                  ),
+                );
+                const selfTextW = measureTextWidth(step.label, msgFont);
+                const selfPillX = x1 + loopW + 6;
+                const selfPillW = selfTextW + 14;
+                svg.appendChild(
+                  s("rect", {
+                    x: selfPillX,
+                    y: y - 5,
+                    width: selfPillW,
+                    height: 20,
+                    rx: 4,
+                    fill: kind === "leak" ? cssVar("--leak-soft") : cssVar("--surface"),
+                    stroke: kind === "leak" ? cssVar("--leak-border") : cssVar("--border"),
+                    "stroke-width": 1,
+                  }),
+                );
+                svg.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: selfPillX + 7,
+                      y: y + 8.5,
+                      fill: kind === "leak" ? cssVar("--leak") : cssVar("--ink"),
+                      "font-family": cssVar("--font-mono"),
+                      "font-size": "11",
+                      "font-weight": "500",
+                    },
+                    step.label,
+                  ),
+                );
+              } else {
+                const dir = x2 > x1 ? 1 : -1;
+                svg.appendChild(
+                  s("line", {
+                    x1: x1 + dir * 2,
+                    y1: y,
+                    x2: x2 - dir * 5,
+                    y2: y,
+                    stroke: st.color,
+                    "stroke-width": st.width,
+                    "stroke-dasharray": st.dash || undefined,
+                    "marker-end": `url(#${prefix}-arr-${kind})`,
+                  }),
+                );
+
+                const midX = (x1 + x2) / 2;
+                const textW = measureTextWidth(step.label, msgFont);
+                const pillW = textW + 30;
+                const pillH = 20;
+                svg.appendChild(
+                  s("rect", {
+                    x: midX - pillW / 2,
+                    y: y - 24,
+                    width: pillW,
+                    height: pillH,
+                    rx: 4,
+                    fill: kind === "leak" ? cssVar("--leak-soft") : cssVar("--surface"),
+                    stroke: kind === "leak" ? cssVar("--leak-border") : cssVar("--border"),
+                    "stroke-width": 1,
+                  }),
+                );
+                svg.appendChild(
+                  s("circle", {
+                    cx: midX - pillW / 2 + 10,
+                    cy: y - 14,
+                    r: 7,
+                    fill: st.color,
+                  }),
+                );
+                svg.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: midX - pillW / 2 + 10,
+                      y: y - 10.5,
+                      "text-anchor": "middle",
+                      fill: cssVar("--surface"),
+                      "font-family": cssVar("--font-mono"),
+                      "font-size": "9.5",
+                      "font-weight": "600",
+                    },
+                    String(idx + 1),
+                  ),
+                );
+                svg.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: midX + 8,
+                      y: y - 10.5,
+                      "text-anchor": "middle",
+                      fill: kind === "leak" ? cssVar("--leak") : cssVar("--ink"),
+                      "font-family": cssVar("--font-mono"),
+                      "font-size": "11",
+                      "font-weight": "500",
+                    },
+                    step.label,
+                  ),
+                );
+              }
+
+              if (step.note) {
+                const isSelf = fromIdx === toIdx;
+                const anchorX = isSelf
+                  ? x1 + 36 + 6 + measureTextWidth(step.label, msgFont) + 22
+                  : Math.max(x1, x2) + 12;
+                const noteY = isSelf ? y - 4 : y - 9;
+                const noteW = measureTextWidth(step.note, noteFont) + 14;
+                svg.appendChild(
+                  s("rect", {
+                    x: anchorX,
+                    y: noteY,
+                    width: noteW,
+                    height: 18,
+                    rx: 3,
+                    fill: kind === "leak" ? cssVar("--leak-soft") : cssVar("--surface"),
+                    stroke: kind === "leak" ? cssVar("--leak-border") : cssVar("--border"),
+                    "stroke-width": 1,
+                  }),
+                );
+                svg.appendChild(
+                  s(
+                    "text",
+                    {
+                      x: anchorX + 7,
+                      y: noteY + 12.5,
+                      fill: kind === "leak" ? cssVar("--leak") : cssVar("--ink-muted"),
+                      "font-family": cssVar("--font-sans"),
+                      "font-size": "10.5",
+                    },
+                    step.note,
+                  ),
+                );
+              }
+            });
+
+            const viewport = h("div", { class: "svg-viewport" }, svg);
+            body.appendChild(viewport);
+            const ctl = attachPanZoom(viewport, svg, baseBox);
+            tools.append(
+              h("button", { class: "tool-btn", type: "button", title: "Zoom out", onClick: () => ctl.zoomOut() }, "−"),
+              h("button", { class: "tool-btn", type: "button", title: "Zoom in", onClick: () => ctl.zoomIn() }, "+"),
+              h("button", { class: "tool-btn", type: "button", title: "Reset view", onClick: () => ctl.reset() }, "Fit"),
+              h(
+                "button",
+                {
+                  class: "tool-btn",
+                  type: "button",
+                  title: "Expand fullscreen",
+                  onClick: () =>
+                    openLightbox(`${sideName.toUpperCase()} — ${candidateId}`, svg, baseBox),
+                },
+                "Expand",
+              ),
+            );
+          };
+
+          dynamicRenderers.push(render);
+          return { panel, render };
+        }
+
+        function buildDiagramStage(candidate) {
+          const { diagram } = candidate;
+          const panels = h("div", { class: "diagram-panels", dataset: { view: "split" } });
+
+          const modeButtons = ["split", "before", "after"].map((mode) =>
+            h(
+              "button",
+              {
+                class: "mode-btn",
+                type: "button",
+                "aria-pressed": mode === "split" ? "true" : "false",
+                onClick: (e) => {
+                  panels.dataset.view = mode;
+                  for (const btn of modeButtons) {
+                    btn.setAttribute("aria-pressed", btn === e.currentTarget ? "true" : "false");
+                  }
+                },
+              },
+              mode[0].toUpperCase() + mode.slice(1),
+            ),
+          );
+
+          const bar = h(
+            "div",
+            { class: "diagram-bar" },
+            h(
+              "p",
+              { class: "diagram-caption" },
+              diagram.caption || `${DIAGRAM_LABEL[diagram.type]} comparison: before vs. after deepening.`,
+            ),
+            h("div", { class: "mode-group", role: "group", "aria-label": "View mode" }, modeButtons),
+          );
+
+          if (diagram.type === "graph") {
+            const bus = createLinkBus(diagram.before, diagram.after);
+            const before = createGraphPanel(diagram.before, "before", candidate.id, bus);
+            const after = createGraphPanel(diagram.after, "after", candidate.id, bus);
+            panels.append(before.panel, after.panel);
+          } else if (diagram.type === "layers") {
+            panels.append(
+              createLayersPanel(diagram.before, "before"),
+              createLayersPanel(diagram.after, "after"),
+            );
+          } else if (diagram.type === "mass") {
+            panels.append(
+              createMassPanel(diagram.before, "before"),
+              createMassPanel(diagram.after, "after"),
+            );
+          } else if (diagram.type === "sequence") {
+            const before = createSequencePanel(diagram.before, "before", candidate.id);
+            const after = createSequencePanel(diagram.after, "after", candidate.id);
+            panels.append(before.panel, after.panel);
+          }
+
+          return h("section", { class: "diagram-stage", "aria-label": "Before and after diagram" }, bar, panels);
+        }
+
+        function buildCandidateArticle(candidate, index) {
+          const rank = String(index + 1).padStart(2, "0");
+          const ev = candidate.evidence;
+
+          const head = h(
+            "div",
+            { class: "candidate-head" },
+            h(
+              "div",
+              { class: "candidate-meta" },
+              h("span", { class: "candidate-rank" }, rank),
+              h(
+                "span",
+                { class: `badge badge-${candidate.strength}` },
+                STRENGTH_LABEL[candidate.strength] || candidate.strength,
+              ),
+              h("span", { class: "badge badge-dep" }, DEP_LABEL[candidate.dependencyCategory]),
+              h("span", { class: "badge badge-dep" }, DIAGRAM_LABEL[candidate.diagram.type]),
+            ),
+            h("h2", { class: "candidate-title" }, candidate.title),
+            h(
+              "dl",
+              { class: "thesis-grid" },
+              h("dt", { class: "thesis-term" }, "Problem"),
+              h("dd", { class: "thesis-def" }, candidate.problem),
+              h("dt", { class: "thesis-term" }, "Deepening"),
+              h("dd", { class: "thesis-def" }, candidate.deepening),
+            ),
+            h(
+              "ul",
+              { class: "wins-list" },
+              candidate.wins.map((w) => h("li", null, w)),
+            ),
+          );
+
+          const diagramStage = buildDiagramStage(candidate);
+
+          const evidenceBody = h(
+            "div",
+            { class: "evidence-body" },
+            h(
+              "div",
+              { class: "file-pills" },
+              ev.files.map((f) => h("span", { class: "file-pill" }, f)),
+            ),
+            ev.callers
+              ? h("p", { class: "evidence-note" }, h("strong", null, "Callers"), ev.callers)
+              : null,
+            ev.testingSeam
+              ? h("p", { class: "evidence-note" }, h("strong", null, "Testing seam"), ev.testingSeam)
+              : null,
+          );
+
+          const evidence = h(
+            "details",
+            { class: "evidence" },
+            h(
+              "summary",
+              null,
+              `Evidence & testing seam (${ev.files.length} ${ev.files.length === 1 ? "file" : "files"})`,
+            ),
+            evidenceBody,
+          );
+
+          return h(
+            "article",
+            { class: "candidate", id: `candidate-${candidate.id}` },
+            head,
+            diagramStage,
+            evidence,
+          );
+        }
+
+        function mount() {
+          document.getElementById("topbar-repo").textContent = report.repo;
+          document.getElementById("topbar-date").textContent = report.date;
+
+          const topbarNav = document.getElementById("topbar-nav");
+          report.candidates.forEach((c, idx) => {
+            topbarNav.appendChild(
+              h(
+                "a",
+                { class: "jump-link", href: `#candidate-${c.id}`, title: c.title },
+                `#${String(idx + 1).padStart(2, "0")}`,
+              ),
+            );
+          });
+          const themeBtn = h(
+            "button",
+            {
+              class: "theme-btn",
+              type: "button",
+              onClick: (e) => toggleTheme(e.currentTarget),
+            },
+            currentTheme() === "dark" ? "Light" : "Dark",
+          );
+          topbarNav.appendChild(themeBtn);
+
+          const app = document.getElementById("app");
+
+          // Header
+          const header = h(
+            "header",
+            { class: "report-header" },
+            h(
+              "div",
+              { class: "prose-col" },
+              h("p", { class: "eyebrow" }, `Architecture Review · ${report.date}`),
+              h("h1", { class: "report-title" }, report.repo),
+              report.scope?.summary
+                ? h("p", { class: "scope-summary" }, report.scope.summary)
+                : null,
+              report.scope?.signals && report.scope.signals.length > 0
+                ? h(
+                    "ul",
+                    { class: "signal-list" },
+                    report.scope.signals.map((sig) => h("li", { class: "signal-item" }, sig)),
+                  )
+                : null,
+            ),
+            h(
+              "div",
+              { class: "legend", "aria-label": "Visual legend" },
+              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-shallow" }), "Shallow module"),
+              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-deep" }), "Deep module"),
+              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-seam" }), "Seam"),
+              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-leak" }), "Leakage"),
+              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-adapter" }), "Adapter"),
+            ),
+          );
+
+          // Top recommendation & overview table
+          const topCand = report.candidates.find(
+            (c) => c.id === report.topRecommendation.candidateId,
+          );
+          const topRec = h(
+            "section",
+            { class: "top-rec", "aria-label": "Top recommendation" },
+            h("p", { class: "top-rec-label" }, "Top recommendation"),
+            h("h2", { class: "top-rec-title" }, topCand ? topCand.title : report.topRecommendation.candidateId),
+            h("p", { class: "top-rec-reason" }, report.topRecommendation.reason),
+            h(
+              "a",
+              { class: "top-rec-link", href: `#candidate-${report.topRecommendation.candidateId}` },
+              "Inspect candidate ↓",
+            ),
+          );
+
+          const table = h(
+            "div",
+            { class: "summary-table-wrap" },
+            h(
+              "table",
+              { class: "summary-table" },
+              h(
+                "thead",
+                null,
+                h(
+                  "tr",
+                  null,
+                  h("th", null, "#"),
+                  h("th", null, "Candidate"),
+                  h("th", null, "Conviction"),
+                  h("th", null, "Dependency"),
+                  h("th", null, "View"),
+                  h("th", { class: "num" }, "Files"),
+                ),
+              ),
+              h(
+                "tbody",
+                null,
+                report.candidates.map((c, idx) =>
+                  h(
+                    "tr",
+                    null,
+                    h("td", { class: "rank" }, String(idx + 1).padStart(2, "0")),
+                    h(
+                      "td",
+                      { class: "cand-link" },
+                      h("a", { href: `#candidate-${c.id}` }, c.title),
+                    ),
+                    h(
+                      "td",
+                      null,
+                      h(
+                        "span",
+                        { class: `badge badge-${c.strength}` },
+                        STRENGTH_LABEL[c.strength] || c.strength,
+                      ),
+                    ),
+                    h("td", null, h("span", { class: "badge badge-dep" }, DEP_LABEL[c.dependencyCategory])),
+                    h("td", null, DIAGRAM_LABEL[c.diagram.type]),
+                    h("td", { class: "num" }, String(c.evidence.files.length)),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          const overview = h("section", { class: "overview" }, topRec, table);
+
+          const candidatesEl = h(
+            "section",
+            { class: "candidates-list", id: "candidates" },
+            report.candidates.map((c, idx) => buildCandidateArticle(c, idx)),
+          );
+
+          const footer = h(
+            "footer",
+            { class: "report-footer" },
+            h("span", null, `Generated for ${report.repo} · ${report.date}`),
+            h("span", null, "Tip: drag to pan SVG diagrams, Ctrl/⌘ + scroll to zoom, hover graph modules to trace before → after."),
+          );
+
+          app.append(header, overview, candidatesEl, footer);
+
+          // Wait for editorial fonts so Canvas text metrics match rendered glyphs
+          const waitFonts =
+            document.fonts && document.fonts.ready
+              ? Promise.race([
+                  document.fonts.ready,
+                  new Promise((resolve) => setTimeout(resolve, 1800)),
+                ])
+              : Promise.resolve();
+
+          waitFonts.then(() => {
+            rerenderDynamicSvgs();
+          });
+        }
+
+        mount();
+      })();
+    </script>
+  </body>
+</html>
