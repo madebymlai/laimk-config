@@ -211,13 +211,29 @@
       .topbar-brand {
         display: flex;
         align-items: baseline;
-        gap: 0.75rem;
+        gap: 0.55rem;
         min-width: 0;
       }
 
-      .topbar-repo {
+      .topbar-kicker {
         font-family: var(--font-mono);
-        font-size: 0.82rem;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .topbar-sep {
+        color: var(--border-strong);
+        font-size: 0.78rem;
+        user-select: none;
+      }
+
+      .topbar-repo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.86rem;
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -276,7 +292,7 @@
       .page {
         max-width: var(--wide);
         margin: 0 auto;
-        padding: 3rem 1.5rem 5rem;
+        padding: 1.85rem 1.5rem 5rem;
       }
 
       .prose-col {
@@ -287,34 +303,14 @@
       .report-header {
         padding-bottom: 0;
         border-bottom: 1px solid var(--border);
-        margin-bottom: 2.25rem;
-      }
-
-      .eyebrow {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--ink-muted);
-        margin: 0 0 0.6rem;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .report-title {
-        font-family: var(--font-serif);
-        font-size: clamp(2rem, 3.6vw, 2.85rem);
-        font-weight: 500;
-        line-height: 1.12;
-        letter-spacing: -0.015em;
-        text-wrap: balance;
-        margin: 0 0 1rem;
+        margin-bottom: 2rem;
       }
 
       .scope-summary {
         color: var(--ink-secondary);
-        font-size: 1.03rem;
+        font-size: 1.02rem;
         text-wrap: pretty;
-        margin: 0 0 1rem;
+        margin: 0 0 0.9rem;
       }
 
       .signal-list {
@@ -323,7 +319,7 @@
         gap: 0.5rem;
         list-style: none;
         padding: 0;
-        margin: 0 0 1.5rem;
+        margin: 0 0 1.25rem;
       }
 
       .signal-item {
@@ -1312,14 +1308,19 @@
           --ink-secondary: #333333;
           --ink-muted: #555555;
         }
-        .topbar,
+        .topbar {
+          position: static;
+          background: transparent;
+          backdrop-filter: none;
+        }
+        .topbar-nav,
         .mode-group,
         .panel-tools,
         .hover-hint {
           display: none !important;
         }
         .page {
-          padding: 0;
+          padding: 1rem 0 0;
         }
         .candidate {
           break-inside: avoid;
@@ -1335,7 +1336,10 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-brand">
-          <span class="topbar-repo" id="topbar-repo"></span>
+          <span class="topbar-kicker">Architecture review</span>
+          <span class="topbar-sep" aria-hidden="true">·</span>
+          <h1 class="topbar-repo" id="topbar-repo"></h1>
+          <span class="topbar-sep" aria-hidden="true">·</span>
           <span class="topbar-date" id="topbar-date"></span>
         </div>
         <nav class="topbar-nav" id="topbar-nav" aria-label="Candidates"></nav>
@@ -3252,29 +3256,36 @@
 
           const app = document.getElementById("app");
 
-          // Header
+          // Header (scope + centered legend)
+          const hasScope =
+            Boolean(report.scope?.summary) ||
+            (Array.isArray(report.scope?.signals) && report.scope.signals.length > 0);
           const header = h(
             "header",
             { class: "report-header" },
+            hasScope
+              ? h(
+                  "div",
+                  { class: "prose-col" },
+                  report.scope?.summary
+                    ? h("p", { class: "scope-summary" }, report.scope.summary)
+                    : null,
+                  report.scope?.signals && report.scope.signals.length > 0
+                    ? h(
+                        "ul",
+                        { class: "signal-list" },
+                        report.scope.signals.map((sig) => h("li", { class: "signal-item" }, sig)),
+                      )
+                    : null,
+                )
+              : null,
             h(
               "div",
-              { class: "prose-col" },
-              h("p", { class: "eyebrow" }, `Architecture Review · ${report.date}`),
-              h("h1", { class: "report-title" }, report.repo),
-              report.scope?.summary
-                ? h("p", { class: "scope-summary" }, report.scope.summary)
-                : null,
-              report.scope?.signals && report.scope.signals.length > 0
-                ? h(
-                    "ul",
-                    { class: "signal-list" },
-                    report.scope.signals.map((sig) => h("li", { class: "signal-item" }, sig)),
-                  )
-                : null,
-            ),
-            h(
-              "div",
-              { class: "legend", "aria-label": "Visual legend" },
+              {
+                class: "legend",
+                "aria-label": "Visual legend",
+                style: hasScope ? undefined : "border-top: 0;",
+              },
               LEGEND_ITEMS.map((item) =>
                 attachTooltip(
                   h(
