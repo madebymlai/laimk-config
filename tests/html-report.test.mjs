@@ -57,8 +57,8 @@ function makeValidReport() {
         },
         diagram: {
           type: "graph",
-          caption: "Before: callers traverse three shallow modules while Repo leaks into PricingClient. After: one deep module owns the seam.",
           before: {
+            summary: "Callers traverse three shallow modules while OrderRepo leaks into PricingClient.",
             direction: "LR",
             nodes: [
               { id: "caller", label: "HTTP Routes", subtitle: "7 callers", kind: "caller" },
@@ -75,6 +75,7 @@ function makeValidReport() {
             ],
           },
           after: {
+            summary: "One deep OrderIntake module absorbs the wrappers and isolates pricing behind PricingPort.",
             direction: "LR",
             nodes: [
               { id: "caller", label: "HTTP Routes", subtitle: "7 callers", kind: "caller" },
@@ -126,8 +127,8 @@ function makeValidReport() {
         },
         diagram: {
           type: "layers",
-          caption: "Five forwarding layers collapse into one deep module with an internal storage seam.",
           before: {
+            summary: "Five forwarding wrappers re-wrap the same DTO on every export.",
             caller: "Export CLI & Cron",
             target: "SQLite / Postgres",
             layers: [
@@ -139,6 +140,7 @@ function makeValidReport() {
             ],
           },
           after: {
+            summary: "One deep InvoiceExporter owns query, projection, and retry invariants behind an internal seam.",
             caller: "Export CLI & Cron",
             target: "SQLite / Postgres (internal seam)",
             layers: [
@@ -171,8 +173,8 @@ function makeValidReport() {
         },
         diagram: {
           type: "mass",
-          caption: "Interface surface shrinks while hidden domain rules consolidate inside one deep module.",
           before: {
+            summary: "Callers must learn six flags and ordering constraints for thin tax helpers.",
             modules: [
               {
                 name: "TaxHelpers (3 shallow modules)",
@@ -194,6 +196,7 @@ function makeValidReport() {
             ],
           },
           after: {
+            summary: "One pure calculateTax(order) interface hides all jurisdiction and rounding rules.",
             modules: [
               {
                 name: "TaxEngine",
@@ -230,8 +233,8 @@ function makeValidReport() {
         },
         diagram: {
           type: "sequence",
-          caption: "Before: the caller coordinates six fine-grained hops. After: one call into CheckoutSession.",
           before: {
+            summary: "The route handler coordinates six sequential hops and leaks rollback handling.",
             participants: [
               { id: "route", label: "CheckoutRoute", kind: "caller" },
               { id: "cart", label: "CartStore", kind: "shallow" },
@@ -248,6 +251,7 @@ function makeValidReport() {
             ],
           },
           after: {
+            summary: "One call into CheckoutSession handles reservation rollback internally behind PaymentPort.",
             participants: [
               { id: "route", label: "CheckoutRoute", kind: "caller" },
               { id: "session", label: "CheckoutSession", subtitle: "deep module", kind: "deep" },
@@ -472,6 +476,17 @@ test("validateReport accepts scope with signals only (summary omitted)", () => {
   delete report.scope.summary;
   const result = validateReport(report);
   assert.equal(result.ok, true, `Expected valid report, got: ${result.errors.join("; ")}`);
+});
+
+test("validateReport rejects empty before.summary when provided", () => {
+  const report = makeValidReport();
+  report.candidates[0].diagram.before.summary = "  ";
+  const result = validateReport(report);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.errors.some((e) => e.includes("before.summary")),
+    `Expected before.summary error, got: ${result.errors.join("; ")}`,
+  );
 });
 
 test("validateReport rejects empty evidence.explanation when provided", () => {

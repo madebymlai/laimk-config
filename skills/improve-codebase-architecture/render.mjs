@@ -326,8 +326,11 @@ function validateDiagram(diagram, pathPrefix, errors) {
     return;
   }
   requireEnum(diagram, "type", DIAGRAM_TYPES, pathPrefix, errors);
-  if (diagram.caption !== undefined && !isNonEmptyString(diagram.caption)) {
-    errors.push(`${pathPrefix}.caption: must be a non-empty string when provided`);
+  if (isRecord(diagram.before) && diagram.before.summary !== undefined && !isNonEmptyString(diagram.before.summary)) {
+    errors.push(`${pathPrefix}.before.summary: must be a non-empty string when provided`);
+  }
+  if (isRecord(diagram.after) && diagram.after.summary !== undefined && !isNonEmptyString(diagram.after.summary)) {
+    errors.push(`${pathPrefix}.after.summary: must be a non-empty string when provided`);
   }
 
   switch (diagram.type) {

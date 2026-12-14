@@ -45,9 +45,8 @@ If validation exits non-zero, fix the reported paths and rerun. Open the printed
       },
       "diagram": {
         "type": "graph | layers | mass | sequence",
-        "caption": "Optional one-line reading guide for the before -> after delta.",
-        "before": {},
-        "after": {}
+        "before": { "summary": "Optional one-sentence hover note for Before.", "...": "..." },
+        "after": { "summary": "Optional one-sentence hover note for After.", "...": "..." }
       }
     }
   ]
