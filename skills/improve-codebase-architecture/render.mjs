@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -35,6 +36,7 @@ const SEQUENCE_STEP_KINDS = new Set(["call", "return", "leak", "seam"]);
 const MAX_CANDIDATES = 5;
 const MAX_GRAPH_NODES = 24;
 const MAX_GRAPH_DEPTH = 4;
+const SAFE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -411,7 +413,11 @@ export function validateReport(data) {
       }
       requireString(candidate, "id", cPath, errors);
       if (isNonEmptyString(candidate.id)) {
-        if (candidateIds.has(candidate.id)) {
+        if (!SAFE_ID_RE.test(candidate.id)) {
+          errors.push(
+            `${cPath}.id: "${candidate.id}" must contain only letters, digits, hyphens, or underscores (no spaces or special characters)`,
+          );
+        } else if (candidateIds.has(candidate.id)) {
           errors.push(`${cPath}.id: duplicate candidate id "${candidate.id}"`);
         } else {
           candidateIds.add(candidate.id);
@@ -583,11 +589,22 @@ async function main() {
   console.log(outPath);
 }
 
-const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+function isCliEntry() {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      realpathSync(process.argv[1]) ===
+      realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return (
+      path.resolve(process.argv[1]) ===
+      path.resolve(fileURLToPath(import.meta.url))
+    );
+  }
+}
 
-if (isMain) {
+if (isCliEntry()) {
   main().catch((err) => {
     console.error(err.message || err);
     process.exit(1);

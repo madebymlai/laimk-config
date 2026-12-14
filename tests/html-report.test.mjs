@@ -453,3 +453,38 @@ test("CLI accepts JSON via stdin ('-') and defaults output path into OS tmpdir",
     await fs.rm(outPath, { force: true });
   }
 });
+
+test("validateReport rejects candidate.id containing spaces or SVG-breaking characters", () => {
+  const report = makeValidReport();
+  report.candidates[0].id = "order intake (v2)";
+  report.topRecommendation.candidateId = "order intake (v2)";
+  const result = validateReport(report);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.errors.some((e) => e.includes("candidates[0].id")),
+    `Expected candidate.id error, got: ${result.errors.join("; ")}`,
+  );
+});
+
+test("CLI executes when invoked through a symlinked skill directory", async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "arch-report-symlink-"));
+  const skillDir = path.dirname(renderScript);
+  const linkDir = path.join(tmpDir, "linked-skill");
+  const inputPath = path.join(tmpDir, "input.json");
+  const outputPath = path.join(tmpDir, "out.html");
+  await fs.symlink(skillDir, linkDir);
+  await fs.writeFile(inputPath, JSON.stringify(makeValidReport()), "utf8");
+
+  try {
+    const { stdout } = await execFileAsync(process.execPath, [
+      path.join(linkDir, "render.mjs"),
+      inputPath,
+      outputPath,
+    ]);
+    assert.equal(stdout.trim(), outputPath);
+    const html = await fs.readFile(outputPath, "utf8");
+    assert.ok(html.includes("acme/checkout"));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});

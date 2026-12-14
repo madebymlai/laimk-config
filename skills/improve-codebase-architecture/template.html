@@ -789,6 +789,7 @@
         width: 100%;
         height: 100%;
         min-height: 320px;
+        max-height: 560px;
       }
 
       .hover-hint {
@@ -1203,6 +1204,10 @@
         max-height: none;
       }
 
+      .lightbox-stage .svg-viewport svg {
+        max-height: none;
+      }
+
       .report-footer {
         margin-top: 4rem;
         padding-top: 1.25rem;
@@ -1237,7 +1242,8 @@
         .candidate {
           break-inside: avoid;
         }
-        .svg-viewport {
+        .svg-viewport,
+        .svg-viewport svg {
           max-height: none !important;
         }
       }
@@ -1703,11 +1709,13 @@
           const body = h("div", { class: "panel-body" });
           panel.append(head, body);
 
+          let renderSeq = 0;
           const render = async () => {
-            body.replaceChildren();
-            tools.replaceChildren();
+            const seq = ++renderSeq;
 
             if (typeof window.ELK !== "function") {
+              body.replaceChildren();
+              tools.replaceChildren();
               const list = h(
                 "ul",
                 null,
@@ -1740,13 +1748,16 @@
               const contentW = Math.max(labelW, subW);
 
               if (hasChildren) {
+                const minW = Math.max(180, contentW + 44);
+                const minH = 96;
                 return {
                   id: n.id,
                   layoutOptions: {
                     "elk.padding": `[top=${n.subtitle ? 58 : 44},left=18,bottom=18,right=18]`,
                     "elk.spacing.nodeNode": "18",
                     "elk.layered.spacing.nodeNodeBetweenLayers": "28",
-                    "elk.nodeSize.minimum": `(${Math.max(180, contentW + 44)}, 96)`,
+                    "elk.nodeSize.minimum":
+                      dir === "DOWN" ? `(${minH}, ${minW})` : `(${minW}, ${minH})`,
                     "elk.nodeSize.constraints": "MINIMUM_SIZE",
                   },
                   children: n.children.map(toElkNode),
@@ -1793,6 +1804,7 @@
 
             const elk = new window.ELK();
             const layout = await elk.layout(elkGraph);
+            if (seq !== renderSeq) return;
 
             const pad = 20;
             const baseBox = {
@@ -1967,6 +1979,11 @@
                 const meta = sideData.edges[idx];
                 const kind = meta?.kind || "call";
                 const st = edgeStyle(kind);
+                const offset =
+                  (elkEdge.container && containerOffsets.get(elkEdge.container)) || {
+                    x: ox,
+                    y: oy,
+                  };
                 const g = s("g", {
                   class: "g-edge",
                   "data-from": meta.from,
@@ -1975,11 +1992,17 @@
 
                 const pts = [];
                 for (const sec of elkEdge.sections || []) {
-                  pts.push({ x: ox + sec.startPoint.x, y: oy + sec.startPoint.y });
+                  pts.push({
+                    x: offset.x + sec.startPoint.x,
+                    y: offset.y + sec.startPoint.y,
+                  });
                   for (const bp of sec.bendPoints || []) {
-                    pts.push({ x: ox + bp.x, y: oy + bp.y });
+                    pts.push({ x: offset.x + bp.x, y: offset.y + bp.y });
                   }
-                  pts.push({ x: ox + sec.endPoint.x, y: oy + sec.endPoint.y });
+                  pts.push({
+                    x: offset.x + sec.endPoint.x,
+                    y: offset.y + sec.endPoint.y,
+                  });
                 }
 
                 if (pts.length >= 2) {
@@ -1999,10 +2022,10 @@
                   if (meta?.label) {
                     const elkLbl = elkEdge.labels && elkEdge.labels[0];
                     const lx = elkLbl && elkLbl.x !== undefined
-                      ? ox + elkLbl.x + (elkLbl.width || 0) / 2
+                      ? offset.x + elkLbl.x + (elkLbl.width || 0) / 2
                       : mid.x;
                     const ly = elkLbl && elkLbl.y !== undefined
-                      ? oy + elkLbl.y + (elkLbl.height || 0) / 2
+                      ? offset.y + elkLbl.y + (elkLbl.height || 0) / 2
                       : mid.y;
                     const textW = measureTextWidth(meta.label, edgeFont);
                     const stepOffset = meta.step ? 20 : 0;
@@ -2105,7 +2128,8 @@
 
             const hint = h("div", { class: "hover-hint" });
             const viewport = h("div", { class: "svg-viewport" }, svg, hint);
-            body.appendChild(viewport);
+            body.replaceChildren(viewport);
+            tools.replaceChildren();
 
             const ctl = attachPanZoom(viewport, svg, baseBox);
             tools.append(
@@ -2447,7 +2471,18 @@
             for (const step of sideData.steps) {
               const a = pIndex.get(step.from);
               const b = pIndex.get(step.to);
-              if (a === b) continue;
+              if (a === b) {
+                if (a < gaps.length) {
+                  const selfNeed =
+                    42 +
+                    measureTextWidth(step.label, msgFont) +
+                    22 +
+                    (step.note ? measureTextWidth(step.note, noteFont) + 28 : 0) +
+                    16;
+                  gaps[a] = Math.max(gaps[a], selfNeed);
+                }
+                continue;
+              }
               const lo = Math.min(a, b);
               const hi = Math.max(a, b);
               const span = hi - lo;
