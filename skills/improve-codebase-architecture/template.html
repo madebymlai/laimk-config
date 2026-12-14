@@ -267,7 +267,7 @@
 
       /* Report header */
       .report-header {
-        padding-bottom: 2rem;
+        padding-bottom: 0;
         border-bottom: 1px solid var(--border);
         margin-bottom: 2.25rem;
       }
@@ -323,17 +323,35 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.85rem 1.4rem;
-        padding-top: 1.1rem;
+        justify-content: space-evenly;
+        gap: 0.55rem 1.25rem;
+        padding: 0.9rem 0;
         border-top: 1px solid var(--border);
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         color: var(--ink-secondary);
       }
 
       .legend-item {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
+        gap: 0.48rem;
+        padding: 0.24rem 0.55rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        cursor: help;
+        transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+      }
+
+      .legend-item:hover,
+      .legend-item:focus-visible {
+        background: var(--surface);
+        border-color: var(--border-strong);
+        color: var(--ink);
+        outline: none;
+      }
+
+      .legend-item:focus-visible {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 24%, transparent);
       }
 
       .swatch {
@@ -1378,6 +1396,39 @@
           },
         };
 
+        const LEGEND_ITEMS = [
+          {
+            swatchClass: "swatch-shallow",
+            label: "Shallow module",
+            description:
+              "A module whose interface is nearly as complex as its implementation — callers pay cognitive load for little hidden work.",
+          },
+          {
+            swatchClass: "swatch-deep",
+            label: "Deep module",
+            description:
+              "A module that hides substantial implementation complexity behind a small, high-leverage interface.",
+          },
+          {
+            swatchClass: "swatch-seam",
+            label: "Seam",
+            description:
+              "The location where a module's interface lives and behavior can be altered or substituted without editing callers.",
+          },
+          {
+            swatchClass: "swatch-leak",
+            label: "Leakage",
+            description:
+              "Logic, invariants, or dependencies escaping across a seam and forcing unrelated modules to change together.",
+          },
+          {
+            swatchClass: "swatch-adapter",
+            label: "Adapter",
+            description:
+              "A concrete implementation sitting at a seam that satisfies an interface (e.g., HTTP in production, in-memory in tests).",
+          },
+        ];
+
         const DIAGRAM_LABEL = {
           graph: "Graph",
           layers: "Layers",
@@ -1497,36 +1548,36 @@
         });
         window.addEventListener("scroll", () => hidePopover(true), { passive: true });
 
+        function attachTooltip(el, title, description) {
+          if (!description) return el;
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("aria-label", `${title}: ${description}`);
+          el.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "touch") return;
+            showPopover(e.currentTarget, title, description);
+          });
+          el.addEventListener("pointerleave", () => hidePopover(false));
+          el.addEventListener("focus", (e) => showPopover(e.currentTarget, title, description));
+          el.addEventListener("blur", () => hidePopover(true));
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (pinnedAnchor === e.currentTarget) {
+              hidePopover(true);
+            } else {
+              pinnedAnchor = e.currentTarget;
+              showPopover(e.currentTarget, title, description);
+            }
+          });
+          return el;
+        }
+
         function renderBadge({ label, className, description }) {
-          if (!description) {
-            return h("span", { class: `badge ${className}` }, label);
-          }
           const el = h(
             "span",
-            {
-              class: `badge ${className} has-tip`,
-              tabindex: "0",
-              "aria-label": `${label}: ${description}`,
-              onPointerenter: (e) => {
-                if (e.pointerType === "touch") return;
-                showPopover(e.currentTarget, label, description);
-              },
-              onPointerleave: () => hidePopover(false),
-              onFocus: (e) => showPopover(e.currentTarget, label, description),
-              onBlur: () => hidePopover(true),
-              onClick: (e) => {
-                e.stopPropagation();
-                if (pinnedAnchor === e.currentTarget) {
-                  hidePopover(true);
-                } else {
-                  pinnedAnchor = e.currentTarget;
-                  showPopover(e.currentTarget, label, description);
-                }
-              },
-            },
+            { class: `badge ${className}${description ? " has-tip" : ""}` },
             label,
           );
-          return el;
+          return attachTooltip(el, label, description);
         }
 
         function renderStrengthBadge(strength) {
@@ -3197,11 +3248,18 @@
             h(
               "div",
               { class: "legend", "aria-label": "Visual legend" },
-              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-shallow" }), "Shallow module"),
-              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-deep" }), "Deep module"),
-              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-seam" }), "Seam"),
-              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-leak" }), "Leakage"),
-              h("span", { class: "legend-item" }, h("span", { class: "swatch swatch-adapter" }), "Adapter"),
+              LEGEND_ITEMS.map((item) =>
+                attachTooltip(
+                  h(
+                    "span",
+                    { class: "legend-item" },
+                    h("span", { class: `swatch ${item.swatchClass}` }),
+                    item.label,
+                  ),
+                  item.label,
+                  item.description,
+                ),
+              ),
             ),
           );
 
