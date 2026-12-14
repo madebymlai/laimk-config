@@ -14,8 +14,7 @@ As models get smarter, agent workflows should get simpler. Instead of heavy mult
 
 1. **`/shape`** thinks through a problem with you before any production code is written. It tests tacit assumptions, pushes back conclusion-first when a premise fails, looks up repository facts itself, weighs genuinely different designs (dispatching `designer` when an interface, flow, or system design is costly to reverse, or using `prototype` when throwaway code settles a question), and distills settled choices, testing seams, and deferred items into a short brief in chat.
 2. **`/bake`** takes a brief from chat, a prompt, a handoff file, or a `beads` id to verified, reviewed, delivered code inside an isolated git worktree:
-   - Single clean window: implements using the `tdd` skill directly, or via a fresh `worker` subagent when prior turns risk context rot.
-   - Multiple windows: slices larger work into independent vertical slices tracked in `beads` (`bake/SLICING.md`) and integrates waves onto the topic branch.
+   - Execution mode: picks `sliced` (independent vertical slices or wide multi-file sweeps tracked in `beads` via `bake/SLICING.md`), `isolated` (a `worker` subagent when the window is heavy/compacted or edit-verify churn would crowd the main thread), or `direct` (in-place with `tdd` when the window is light and the loop is short).
    - Verification and review: runs checks green, dispatches a fresh `reviewer` over `base..HEAD` for non-trivial changes, triages findings into a closed `FIX` / `WONTFIX` docket, and lands via PR or local merge depending on the repository's flow.
 
 ## Skills and subagents
