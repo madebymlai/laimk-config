@@ -701,36 +701,13 @@ describe("subagent discovery", () => {
     });
   });
 
-  it("bundled scout/researcher/worker all resolve as non-interactive (auto-exit)", () => {
-    for (const name of ["scout", "researcher", "worker"]) {
-      const launch = resolveAgentLaunch(name);
-      assert.ok(launch.defs, `expected bundled agent ${name} to be discoverable`);
-      assert.equal(
-        launch.interactive,
-        false,
-        `${name} should resolve as non-interactive (autonomous, auto-exit)`,
-      );
-    }
-  });
-
-  it("grants codemode to all bundled roles", () => {
-    for (const name of ["scout", "worker", "reviewer", "designer", "researcher"]) {
-      const tools = computeToolAllowlist(resolveAgentLaunch(name).defs?.tools)?.split(",");
-      assert.ok(tools && tools.includes("codemode"), `${name} must have codemode`);
-    }
-  });
-
-  it("no bundled role is granted the spawning tools", () => {
-    // Only the top-level session spawns. A role's allowlist must never contain
-    // them, and there is no frontmatter field that could ask for them.
-    for (const name of ["scout", "researcher", "worker"]) {
-      const defs = resolveAgentLaunch(name).defs;
-      assert.ok(defs, `expected bundled agent ${name} to be discoverable`);
-      const tools = new Set((computeToolAllowlist(defs!.tools) ?? "").split(","));
-      for (const spawning of ["subagent", "subagents_list"]) {
-        assert.ok(!tools.has(spawning), `${name} must not be granted ${spawning}`);
-      }
-    }
+  it("auto-exit roles resolve as non-interactive", async () => {
+    await withIsolatedAgentEnv(({ projectAgentsDir }) => {
+      writeAgentFile(projectAgentsDir, "auto-role", "name: auto-role\nauto-exit: true");
+      const launch = resolveAgentLaunch("auto-role");
+      assert.ok(launch.defs, "expected auto-role to be discoverable");
+      assert.equal(launch.interactive, false);
+    });
   });
 
   it("ignores invalid session-mode values", async () => {
@@ -1274,21 +1251,24 @@ describe("child/index.ts", () => {
 });
 
 describe("commands", () => {
-  it("/subagent emits a spawn tool call for a known agent", () => {
-    const { api, registeredCommands, sentUserMessages } = createMockExtensionApi();
+  it("/subagent emits a spawn tool call for a known agent", async () => {
+    await withIsolatedAgentEnv(({ projectAgentsDir }) => {
+      writeAgentFile(projectAgentsDir, "scout", "name: scout\nauto-exit: true");
+      const { api, registeredCommands, sentUserMessages } = createMockExtensionApi();
 
-    (subagentsModule as any).default(api);
+      (subagentsModule as any).default(api);
 
-    const subagent = registeredCommands.find((command) => command.name === "subagent");
-    assert.ok(subagent, "expected /subagent to be registered");
+      const subagent = registeredCommands.find((command) => command.name === "subagent");
+      assert.ok(subagent, "expected /subagent to be registered");
 
-    subagent.handler("scout map the auth code", {
-      ui: { notify() {} },
+      subagent.handler("scout map the auth code", {
+        ui: { notify() {} },
+      });
+
+      assert.equal(sentUserMessages.length, 1);
+      assert.match(sentUserMessages[0], /agent: "scout"/);
+      assert.match(sentUserMessages[0], /map the auth code/);
     });
-
-    assert.equal(sentUserMessages.length, 1);
-    assert.match(sentUserMessages[0], /agent: "scout"/);
-    assert.match(sentUserMessages[0], /map the auth code/);
   });
 
   it("does not register the removed /iterate or /plan commands", () => {
@@ -1679,19 +1659,22 @@ describe("subagent interruption", () => {
   });
 
   it("refuses an explicit spawn named parent rather than silently renaming it", async () => {
-    const { api, registeredTools } = createMockExtensionApi();
-    (subagentsModule as any).default(api);
-    const subagentTool = registeredTools.find((tool) => tool.name === "subagent");
-    assert.ok(subagentTool, "expected subagent to be registered");
+    await withIsolatedAgentEnv(async ({ projectAgentsDir }) => {
+      writeAgentFile(projectAgentsDir, "worker", "name: worker\nauto-exit: true");
+      const { api, registeredTools } = createMockExtensionApi();
+      (subagentsModule as any).default(api);
+      const subagentTool = registeredTools.find((tool) => tool.name === "subagent");
+      assert.ok(subagentTool, "expected subagent to be registered");
 
-    const result = await subagentTool.execute("call-1", {
-      name: "parent",
-      agent: "worker",
-      task: "do it",
+      const result = await subagentTool.execute("call-1", {
+        name: "parent",
+        agent: "worker",
+        task: "do it",
+      });
+
+      assert.equal(result.details?.error, "reserved name");
+      assert.match(result.content[0].text, /reserved/i);
     });
-
-    assert.equal(result.details?.error, "reserved name");
-    assert.match(result.content[0].text, /reserved/i);
   });
 
   it("steers a running subagent by typing into its pane (newlines flattened)", async () => {

@@ -1,17 +1,16 @@
 # Claude Code
 
-Personal Claude Code settings, skills, and agents.
+Personal Claude Code settings and Powerline status line. Skills and subagents
+live in [uSkills](https://github.com/madebymlai/uSkills).
 
-## Install the plugin only
+## Install uSkills only
 
-The `laimk` skills and agents install straight from GitHub, with no checkout:
+Install the `uskills` skills and subagents straight from GitHub, with no checkout:
 
 ```text
-/plugin marketplace add madebymlai/laimk-config
-/plugin install laimk@laimk-config
+/plugin marketplace add madebymlai/uSkills
+/plugin install uskills@uskills
 ```
-
-The installers below run from `claude/` in a checkout instead, and register that checkout as the marketplace.
 
 ## Install the status line only
 
@@ -61,7 +60,9 @@ can prevent custom status lines from running.
 ```
 
 This also installs the same status line, then merges the other personal defaults
-and local plugin marketplace. **Unlike the status-line-only installer, it changes
+and registers `madebymlai/uSkills` as the `uskills` marketplace (pass
+`USKILLS_DIR=~/git/uSkills ./setup-settings.sh` to point at a local checkout
+for live editing). **Unlike the status-line-only installer, it changes
 model, effort, permissions, and other preferences**, including enabling permission
 bypass and disabling bundled/synced skills, workflows, and the built-in `Explore`
 and `Plan` subagents. Unrelated settings and existing hooks remain intact.

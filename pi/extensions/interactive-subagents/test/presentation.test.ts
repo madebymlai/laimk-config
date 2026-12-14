@@ -29,6 +29,8 @@ it("loads the shipped footer for both fresh and resumed restricted agents", { ti
     process.env.TMUX = `${socket},0,0`;
     process.env.TMUX_PANE = main;
     process.env.PI_CODING_AGENT_DIR = dir;
+    mkdirSync(join(dir, "agents"), { recursive: true });
+    writeFileSync(join(dir, "agents", "scout.md"), "---\nname: scout\ntools: read\nauto-exit: true\n---\n\nYou are a scout.\n");
     const mock = createMockExtensionApi();
     const { ctx } = createMockContext({ sessionDir: dir, sessionId: "parent" });
     ctx.cwd = dir;

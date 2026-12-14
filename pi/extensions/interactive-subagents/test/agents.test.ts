@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { resolveAgentLaunch, RESUME_LAUNCH, listAgents } from "../spawn/agents.ts";
 import { withIsolatedAgentEnv, writeAgentFile } from "./support/agent-env.ts";
 
@@ -97,28 +99,88 @@ describe("agents.ts", () => {
   });
 
   describe("listAgents", () => {
-    it("discovers the bundled roles", async () => {
-      await withIsolatedAgentEnv(() => {
-        const names = listAgents().map((a) => a.name);
-        for (const expected of ["scout", "worker", "researcher"]) {
-          assert.ok(names.includes(expected), `expected ${expected} in ${names.join(", ")}`);
-        }
+    it("discovers agents declared via pi.subagents.agents across git, npm, and local packages", async () => {
+      await withIsolatedAgentEnv(({ globalDir, projectDir }) => {
+        const gitPkg = join(globalDir, "git", "github.com", "example", "uSkills");
+        mkdirSync(gitPkg, { recursive: true });
+        writeFileSync(
+          join(gitPkg, "package.json"),
+          JSON.stringify({ pi: { subagents: { agents: ["./agents-pi"] } } }),
+        );
+        writeAgentFile(join(gitPkg, "agents-pi"), "scout", "name: scout\nauto-exit: true");
+
+        const npmPkg = join(globalDir, "npm", "node_modules", "@scope", "roles");
+        mkdirSync(npmPkg, { recursive: true });
+        writeFileSync(
+          join(npmPkg, "package.json"),
+          JSON.stringify({ "pi-subagents": { agents: ["./roles"] } }),
+        );
+        writeAgentFile(join(npmPkg, "roles"), "reviewer", "name: reviewer\nmodel: test/rev");
+
+        const localPkg = join(projectDir, "local-kit");
+        mkdirSync(localPkg, { recursive: true });
+        writeFileSync(
+          join(localPkg, "package.json"),
+          JSON.stringify({ pi: { subagents: { agents: "./agents" } } }),
+        );
+        writeAgentFile(join(localPkg, "agents"), "worker", "name: worker\nmodel: test/work");
+
+        writeFileSync(
+          join(globalDir, "settings.json"),
+          JSON.stringify({
+            packages: [
+              "git:github.com/example/uSkills@main",
+              { source: "npm:@scope/roles@1.2.3" },
+            ],
+          }),
+        );
+        writeFileSync(
+          join(projectDir, ".pi", "settings.json"),
+          JSON.stringify({ packages: ["../local-kit"] }),
+        );
+
+        const listed = listAgents();
+        const byName = new Map(listed.map((a) => [a.name, a]));
+        assert.equal(byName.get("scout")?.source, "package");
+        assert.equal(byName.get("reviewer")?.source, "package");
+        assert.equal(byName.get("worker")?.source, "package");
+        assert.equal(resolveAgentLaunch("scout").interactive, false);
+        assert.equal(resolveAgentLaunch("reviewer").defs?.model, "test/rev");
+        assert.equal(resolveAgentLaunch("worker").defs?.model, "test/work");
       });
     });
 
-    it("lets a project definition shadow a global one of the same name", async () => {
-      await withIsolatedAgentEnv(({ projectAgentsDir, globalAgentsDir }) => {
+    it("lets global shadow installed package and project shadow global", async () => {
+      await withIsolatedAgentEnv(({ globalDir, globalAgentsDir, projectAgentsDir }) => {
+        const pkg = join(globalDir, "git", "github.com", "example", "kit");
+        mkdirSync(pkg, { recursive: true });
+        writeFileSync(
+          join(pkg, "package.json"),
+          JSON.stringify({ pi: { subagents: { agents: ["./agents"] } } }),
+        );
+        writeAgentFile(join(pkg, "agents"), "dup", "name: dup\nmodel: package-model");
+        writeFileSync(
+          join(globalDir, "settings.json"),
+          JSON.stringify({ packages: ["git:github.com/example/kit"] }),
+        );
         writeAgentFile(globalAgentsDir, "dup", "name: dup\nmodel: global-model");
-        writeAgentFile(projectAgentsDir, "dup", "name: dup\nmodel: project-model");
 
-        const found = listAgents().find((a) => a.name === "dup");
+        let found = listAgents().find((a) => a.name === "dup");
+        assert.equal(found?.model, "global-model");
+        assert.equal(found?.source, "global");
+
+        writeAgentFile(projectAgentsDir, "dup", "name: dup\nmodel: project-model");
+        found = listAgents().find((a) => a.name === "dup");
         assert.equal(found?.model, "project-model");
         assert.equal(found?.source, "project");
+        assert.equal(resolveAgentLaunch("dup").defs?.model, "project-model");
       });
     });
 
     it("tags each definition with the tier it came from", async () => {
-      await withIsolatedAgentEnv(() => {
+      await withIsolatedAgentEnv(({ globalAgentsDir, projectAgentsDir }) => {
+        writeAgentFile(globalAgentsDir, "g-role", "name: g-role");
+        writeAgentFile(projectAgentsDir, "p-role", "name: p-role");
         for (const agent of listAgents()) {
           assert.ok(["package", "global", "project"].includes(agent.source), agent.source);
         }

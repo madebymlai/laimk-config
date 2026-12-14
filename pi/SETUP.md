@@ -1,11 +1,12 @@
 # Setup
 
-## Install as a Pi package (no clone)
+## Install as Pi packages (no clone)
 
-Install the extensions, skills, subagents, and theme straight from GitHub:
+Install the extensions and theme from this repo, and the skills + subagents from [uSkills](https://github.com/madebymlai/uSkills):
 
 ```sh
 pi install git:github.com/madebymlai/laimk-config
+pi install git:github.com/madebymlai/uSkills
 ```
 
 ## Full local setup (checkout + personal settings)
@@ -17,13 +18,15 @@ cd ~/git/laimk-config/pi
 ./setup-settings.sh --deps
 ```
 
+Pass `USKILLS_DIR=~/git/uSkills ./setup-settings.sh` to point Pi at a local `uSkills` checkout instead of GitHub.
+
 `./setup-settings.sh` is repeat-safe and:
 
-- Links `extensions/*` and `themes/*` from `pi/`, and `skills/*` from the repo root, into `~/.pi/agent/` (pruning stale symlinks that pointed into this checkout; edits apply on the next `/reload`).
-- Merges personal defaults (`theme`, `defaultProvider`, `defaultModel`, `defaultThinkingLevel`, `packages`, `defaultProjectTrust`, `defaultTools`, `enabledModels`) into `~/.pi/agent/settings.json` while keeping other keys intact.
+- Links `extensions/*` and `themes/*` from `pi/` into `~/.pi/agent/` (pruning stale symlinks that pointed into this checkout, including legacy `skills/*` links; edits apply on the next `/reload`).
+- Merges personal defaults (`theme`, `defaultProvider`, `defaultModel`, `defaultThinkingLevel`, `packages` including `uSkills`, `defaultProjectTrust`, `defaultTools`, `enabledModels`) into `~/.pi/agent/settings.json` while keeping other keys intact.
 - Links global `beads` config (`~/.config/beads/PRIME.md` and `~/.local/bin/setup-bd`) via `../beads/setup-bd.sh`.
 
-For a snapshot instead of symlinks: `cp -a ~/git/laimk-config/pi/. ~/git/laimk-config/skills ~/.pi/agent/`.
+For a snapshot instead of symlinks: `cp -a ~/git/laimk-config/pi/extensions ~/git/laimk-config/pi/themes ~/.pi/agent/`.
 
 ## Firecrawl
 

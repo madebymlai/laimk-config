@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install laimk's pi configuration:
-#   ~/.pi/agent/{extensions,skills,themes}/*  symlinks into this checkout (prunes stale ones)
-#   ~/.pi/agent/settings.json                 personal defaults merged; other keys kept
-#   ~/.config/beads/PRIME.md + setup-bd       via ../beads/setup-bd.sh
+#   ~/.pi/agent/{extensions,themes}/*  symlinks into this checkout (prunes stale ones)
+#   ~/.pi/agent/settings.json          personal defaults + uSkills package merged; other keys kept
+#   ~/.config/beads/PRIME.md + setup-bd  via ../beads/setup-bd.sh
+# Set USKILLS_DIR=/path/to/uSkills to register a local checkout instead of GitHub.
 # Pass --deps to also run npm install in pi/ and extensions/*/. Safe to run again.
 set -euo pipefail
 
@@ -12,21 +13,15 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(dirname "$repo")
 agent_dir=$HOME/.pi/agent
 settings=$agent_dir/settings.json
-
-source_dir() {
-  if [[ $1 == skills ]]; then
-    echo "$root/skills"
-  else
-    echo "$repo/$1"
-  fi
-}
+uskills_git="git:github.com/madebymlai/uSkills"
+uskills_dir=${USKILLS_DIR:-}
 
 install_deps=false
 case ${1:-} in
   "") ;;
   --deps) install_deps=true ;;
   -h|--help)
-    sed -n '2,6p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   *)
@@ -42,8 +37,8 @@ if [[ $install_deps == true ]]; then
 fi
 
 # Verify no target path is occupied by a real file or directory before mutating anything.
-for kind in extensions skills themes; do
-  src_root=$(source_dir "$kind")
+for kind in extensions themes; do
+  src_root=$repo/$kind
   for src in "$src_root"/*; do
     [[ -e $src ]] || continue
     dst=$agent_dir/$kind/$(basename "$src")
@@ -54,8 +49,8 @@ for kind in extensions skills themes; do
   done
 done
 
-for kind in extensions skills themes; do
-  src_root=$(source_dir "$kind")
+for kind in extensions themes; do
+  src_root=$repo/$kind
   mkdir -p "$agent_dir/$kind"
   # Prune broken symlinks that pointed into this checkout.
   for entry in "$agent_dir/$kind"/*; do
@@ -75,16 +70,31 @@ for kind in extensions skills themes; do
   echo "setup-settings: linked $agent_dir/$kind/*"
 done
 
+# Prune legacy skill symlinks that pointed into this checkout (skills now come from uSkills).
+if [[ -d $agent_dir/skills ]]; then
+  for entry in "$agent_dir/skills"/*; do
+    if [[ -L $entry ]]; then
+      target=$(readlink "$entry")
+      if [[ $target == "$root/skills/"* ]]; then
+        rm "$entry"
+        echo "setup-settings: pruned legacy skill link $entry"
+      fi
+    fi
+  done
+fi
+
+if [[ -n $uskills_dir ]]; then
+  uskills_pkg=$(cd "$uskills_dir" && pwd)
+else
+  uskills_pkg=$uskills_git
+fi
+
 ours=$(cat <<'JSON'
 {
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-astra",
   "defaultThinkingLevel": "high",
   "theme": "github-dark-default",
-  "packages": [
-    "npm:pi-better-render",
-    "npm:pi-goal"
-  ],
   "defaultProjectTrust": "always",
   "defaultTools": [
     "+codemode"
@@ -98,13 +108,23 @@ ours=$(cat <<'JSON'
 JSON
 )
 
+base_packages='["npm:pi-better-render", "npm:pi-goal"]'
+
 mkdir -p "$agent_dir"
 [[ -f $settings ]] || echo '{}' >"$settings"
 tmp=$(mktemp "$settings.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
-jq --argjson ours "$ours" '. * $ours' "$settings" >"$tmp"
+jq --argjson ours "$ours" --argjson base "$base_packages" --arg uskills "$uskills_pkg" --arg git_pkg "$uskills_git" '
+  . * $ours
+  | .packages = (
+      ((.packages // [])
+        | map(select(. != $git_pkg and . != $uskills))
+      ) + $base + [$uskills]
+      | unique
+    )
+' "$settings" >"$tmp"
 chmod 644 "$tmp"
 mv "$tmp" "$settings"
 echo "setup-settings: merged into $settings"
 
-"$(dirname "$repo")/beads/setup-bd.sh"
+"$root/beads/setup-bd.sh"

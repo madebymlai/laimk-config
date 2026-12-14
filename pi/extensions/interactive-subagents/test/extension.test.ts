@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { disposeSurfaces } from "../spawn/tmux.ts";
@@ -76,6 +76,8 @@ describe("extension wiring", () => {
       process.env.TMUX = `${socket},0,0`;
       process.env.TMUX_PANE = main;
       process.env.PI_CODING_AGENT_DIR = dir;
+      mkdirSync(join(dir, "agents"), { recursive: true });
+      writeFileSync(join(dir, "agents", "scout.md"), "---\nname: scout\nauto-exit: true\n---\n\nYou are a scout.\n");
       const { api, registeredTools } = createMockExtensionApi();
       const { ctx } = createMockContext({ sessionDir: dir, sessionId: "parent" });
       ctx.cwd = dir;

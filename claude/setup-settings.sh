@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Merge laimk's Claude Code settings into the user settings file
 # ($CLAUDE_CONFIG_DIR/settings.json, else ~/.claude/settings.json).
-# The keys below overwrite the same keys there; every other key, hooks
-# included, is kept. Also installs the shared Powerline status line. Safe to run again.
+# Registers uSkills from GitHub by default, or from USKILLS_DIR when set for
+# live local editing. The keys below overwrite the same keys there; every other
+# key, hooks included, is kept. Also installs the shared Powerline status line.
+# Safe to run again.
 set -euo pipefail
 
 command -v jq >/dev/null || { echo "setup-settings: jq is required" >&2; exit 1; }
@@ -10,6 +12,7 @@ command -v jq >/dev/null || { echo "setup-settings: jq is required" >&2; exit 1;
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 config_dir=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 settings=$config_dir/settings.json
+uskills_dir=${USKILLS_DIR:-}
 
 "$repo/setup-statusline.sh"
 
@@ -48,7 +51,7 @@ ours=$(cat <<'JSON'
   "syncClaudeAiPlugins": false,
   "workflowKeywordTriggerEnabled": false,
   "enabledPlugins": {
-    "laimk@laimk-config": true
+    "uskills@uskills": true
   },
   "outputStyle": "Concise",
   "promptSuggestionEnabled": false,
@@ -67,16 +70,23 @@ ours=$(cat <<'JSON'
 JSON
 )
 
+if [[ -n $uskills_dir ]]; then
+  uskills_abs=$(cd "$uskills_dir" && pwd)
+  marketplace=$(jq -n --arg path "$uskills_abs" '{uskills: {source: {source: "directory", path: $path}}}')
+else
+  marketplace='{"uskills": {"source": {"source": "github", "repo": "madebymlai/uSkills"}}}'
+fi
+
 mkdir -p "$config_dir"
 [[ -f $settings ]] || echo '{}' >"$settings"
 
 tmp=$(mktemp "$settings.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-# The laimk-config marketplace is the repository root (one level up), wherever it is.
-jq --argjson ours "$ours" --arg root "$(dirname "$repo")" '
+jq --argjson ours "$ours" --argjson marketplace "$marketplace" '
   . * $ours
-  * {extraKnownMarketplaces: {"laimk-config": {source: {source: "directory", path: $root}}}}
+  | .extraKnownMarketplaces = ((.extraKnownMarketplaces // {}) + $marketplace | del(.["laimk-config"]))
+  | del(.enabledPlugins["laimk@laimk-config"])
 ' "$settings" >"$tmp"
 mv "$tmp" "$settings"
 

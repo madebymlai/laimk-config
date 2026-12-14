@@ -1,6 +1,0 @@
-{
-  "name": "laimk",
-  "displayName": "laimk",
-  "version": "0.1.0",
-  "description": "Skills and subagents shared with the Claude Code plugin: tdd, diagnosing-bugs, shape/bake workflow, and scout/worker/reviewer/designer/researcher agents."
-}

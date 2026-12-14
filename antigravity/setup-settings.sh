@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Merge laimk's Antigravity settings:
 #   ~/.gemini/antigravity-cli/settings.json  CLI preferences and maximum permissions
-#   ~/.gemini/config/config.json             App/IDE permission preset, laimk enabled, swarm disabled
-#   ~/.gemini/config/plugins/laimk           symlink to this checkout's root plugin
+#   ~/.gemini/config/config.json             App/IDE permission preset, uskills enabled, swarm disabled
+#   ~/.gemini/config/plugins/uskills         installed from GitHub (or symlinked when USKILLS_DIR is set)
 # The keys below overwrite the same keys there; every other key is kept, and
 # permission allow rules are added to the existing ones. Also installs the
 # shared Powerline status line. Safe to run again.
@@ -11,8 +11,11 @@ set -euo pipefail
 command -v jq >/dev/null || { echo "setup-settings: jq is required" >&2; exit 1; }
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+root=$(dirname "$repo")
 cli_settings=$HOME/.gemini/antigravity-cli/settings.json
 config_dir=$HOME/.gemini/config
+uskills_repo=${USKILLS_REPO:-https://github.com/madebymlai/uSkills}
+uskills_dir=${USKILLS_DIR:-}
 
 "$repo/setup-statusline.sh"
 
@@ -44,7 +47,7 @@ app=$(cat <<'JSON'
     "enableTerminalSandbox": false
   },
   "plugins": {
-    "laimk": { "enabled": true },
+    "uskills": { "enabled": true },
     "swarm": { "enabled": false }
   }
 }
@@ -70,17 +73,37 @@ merge "$cli_settings" 600 '
   | .permissions.allow = (((.permissions.allow // []) + $allow) | unique)
 ' --argjson ours "$cli" --argjson allow "$allow"
 
-merge "$config_dir/config.json" 644 '. * $ours' --argjson ours "$app"
+merge "$config_dir/config.json" 644 '
+  . * $ours
+  | del(.plugins.laimk)
+' --argjson ours "$app"
 
-# The laimk plugin loads from the repository root (one level up), wherever it is.
-root=$(dirname "$repo")
-link=$config_dir/plugins/laimk
-if [[ -e $link && ! -L $link ]]; then
-  echo "setup-settings: $link exists and is not a symlink; move it aside first" >&2
-  exit 1
+# Remove legacy laimk plugin symlink if it pointed at this checkout.
+legacy_link=$config_dir/plugins/laimk
+if [[ -L $legacy_link && $(readlink "$legacy_link") == "$root" ]]; then
+  rm "$legacy_link"
+  echo "setup-settings: removed legacy link $legacy_link"
 fi
+
+# Install uSkills from GitHub by default, or symlink USKILLS_DIR for live local editing.
 mkdir -p "$config_dir/plugins"
-ln -sfn "$root" "$link"
-echo "setup-settings: linked $link -> $root"
+plugin_path=$config_dir/plugins/uskills
+if [[ -n $uskills_dir ]]; then
+  uskills_abs=$(cd "$uskills_dir" && pwd)
+  if [[ -e $plugin_path && ! -L $plugin_path ]]; then
+    echo "setup-settings: $plugin_path exists and is not a symlink; move it aside first" >&2
+    exit 1
+  fi
+  ln -sfn "$uskills_abs" "$plugin_path"
+  echo "setup-settings: linked $plugin_path -> $uskills_abs"
+elif command -v agy >/dev/null 2>&1; then
+  if [[ -L $plugin_path ]]; then
+    rm "$plugin_path"
+  fi
+  agy plugin install "$uskills_repo"
+  echo "setup-settings: installed uskills from $uskills_repo"
+else
+  echo "setup-settings: agy not found; install uskills manually with: agy plugin install $uskills_repo" >&2
+fi
 
 "$root/beads/setup-bd.sh"

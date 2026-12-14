@@ -1,20 +1,16 @@
 # Antigravity
 
-Personal Antigravity settings, skills, and subagents: the Antigravity
+Personal Antigravity settings and Powerline status line: the Antigravity
 counterpart of [`claude/`](../claude/).
 
-The `laimk` plugin at the repository root (`.antigravity-plugin/plugin.json`,
-`../skills/`, and `../agents/`) carries the same skills and the scout,
-worker, reviewer, designer and researcher subagents, with tool names mapped to
-Antigravity's (`read_file`, `edit_file`, `write_file`, `run_command`,
-`manage_task`, `search_web`).
+Skills and subagents live in [uSkills](https://github.com/madebymlai/uSkills).
 
-## Install the plugin only
+## Install uSkills only
 
-Install the `laimk` skills and subagents straight from GitHub, with no checkout:
+Install the `uskills` plugin straight from GitHub, with no checkout:
 
 ```sh
-agy plugin install https://github.com/madebymlai/laimk-config
+agy plugin install https://github.com/madebymlai/uSkills
 ```
 
 ## Install the status line only
@@ -49,9 +45,11 @@ This installs the status line, then merges:
   preferences. Existing allow rules are kept; deny and ask rules still apply,
   since Antigravity evaluates deny > ask > allow.
 - **`~/.gemini/config/config.json`**: the App/IDE Turbo permission preset, the
-  `laimk` plugin enabled, and the built-in `swarm` plugin disabled.
-- **`~/.gemini/config/plugins/laimk`**: a symlink to the repository root plugin,
-  so edits here take effect on the next `agy` start. Rerun after moving the checkout.
+  `uskills` plugin enabled, and the built-in `swarm` plugin disabled.
+- **`~/.gemini/config/plugins/uskills`**: installed from GitHub via
+  `agy plugin install https://github.com/madebymlai/uSkills` by default, or
+  symlinked to `USKILLS_DIR` when set (`USKILLS_DIR=~/git/uSkills ./setup-settings.sh`)
+  for live local editing.
 
 Other keys are preserved. The CLI rewrites `settings.json` in its own format at
 startup, dropping keys set to their defaults. Restart `agy` to pick up changes.
@@ -61,7 +59,6 @@ startup, dropping keys set to their defaults. Restart `agy` to pick up changes.
 ```sh
 python3 -B -m unittest discover -s tests -v
 bash -n setup-settings.sh setup-statusline.sh
-agy plugin validate ..
 ```
 
 Tests run the installers against a temporary `HOME`; they do not modify your

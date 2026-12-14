@@ -8,12 +8,14 @@
  * the interface without being written down anywhere. `resolveAgentLaunch` is
  * the one call those four were always building up to.
  *
- * Discovery runs over three tiers — the roles bundled with this extension, the
- * user's global agent dir, and the project's `.pi/agents` — with later tiers
+ * Discovery runs across tiers — roles bundled with this extension, roles
+ * declared by installed Pi packages (`pi.subagents.agents` / `pi-subagents.agents`),
+ * the user's global agent dir, and the project's `.pi/agents` — with later tiers
  * shadowing earlier ones by name.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 import { getAgentConfigDir, paths } from "../paths.ts";
 
 export type SubagentSessionMode = "standalone" | "lineage-only" | "fork";
@@ -103,20 +105,137 @@ function parseAgentDefinition(content: string, fallbackName: string): AgentDefin
   };
 }
 
+function parseNpmPackageName(spec: string): string {
+  if (spec.startsWith("@")) {
+    const slash = spec.indexOf("/");
+    if (slash === -1) return spec;
+    const at = spec.indexOf("@", slash + 1);
+    return at === -1 ? spec : spec.slice(0, at);
+  }
+  const at = spec.indexOf("@");
+  return at === -1 ? spec : spec.slice(0, at);
+}
+
+function parseGitRepoParts(raw: string): { host: string; repoPath: string } | null {
+  const withoutPrefix = raw.startsWith("git:") ? raw.slice("git:".length).trim() : raw.trim();
+  // Strip trailing @ref (preserving a leading git@host:path user prefix) and .git suffix.
+  const atRef = withoutPrefix.replace(/(?<!^git)@[^/@:]+$/, "").replace(/\.git$/, "");
+
+  const urlMatch = atRef.match(/^(?:https?|ssh):\/\/(?:[^@]+@)?([^/]+)\/(.+?)\/?$/);
+  if (urlMatch) return { host: urlMatch[1], repoPath: urlMatch[2] };
+
+  const scpMatch = atRef.match(/^[^@]+@([^:]+):(.+?)\/?$/);
+  if (scpMatch) return { host: scpMatch[1], repoPath: scpMatch[2] };
+
+  const bareMatch = atRef.match(/^([^/]+\.[^/]+)\/(.+?)\/?$/);
+  if (bareMatch) return { host: bareMatch[1], repoPath: bareMatch[2] };
+
+  return null;
+}
+
+function resolvePackageDir(source: string, scopeDir: string): string | null {
+  const trimmed = source.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("npm:")) {
+    const name = parseNpmPackageName(trimmed.slice("npm:".length).trim());
+    return name ? join(scopeDir, "npm", "node_modules", name) : null;
+  }
+  if (trimmed.startsWith("~/")) {
+    return join(homedir(), trimmed.slice(2));
+  }
+  if (trimmed.startsWith("/") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
+    return resolve(scopeDir, trimmed);
+  }
+  const git = parseGitRepoParts(trimmed);
+  if (git) {
+    return join(scopeDir, "git", git.host, git.repoPath);
+  }
+  return resolve(scopeDir, trimmed);
+}
+
+function readPackageAgentDirs(scopeDir: string): string[] {
+  const settingsPath = join(scopeDir, "settings.json");
+  if (!existsSync(settingsPath)) return [];
+
+  let parsed: { packages?: unknown };
+  try {
+    parsed = JSON.parse(readFileSync(settingsPath, "utf8"));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed.packages)) return [];
+
+  const dirs: string[] = [];
+  for (const entry of parsed.packages) {
+    const source =
+      typeof entry === "string"
+        ? entry
+        : entry && typeof entry === "object" && typeof (entry as { source?: unknown }).source === "string"
+          ? (entry as { source: string }).source
+          : null;
+    if (!source) continue;
+
+    const pkgDir = resolvePackageDir(source, scopeDir);
+    if (!pkgDir) continue;
+    const pkgJsonPath = join(pkgDir, "package.json");
+    if (!existsSync(pkgJsonPath)) continue;
+
+    let manifest: {
+      pi?: { subagents?: { agents?: unknown } };
+      "pi-subagents"?: { agents?: unknown };
+    };
+    try {
+      manifest = JSON.parse(readFileSync(pkgJsonPath, "utf8"));
+    } catch {
+      continue;
+    }
+
+    const declared = manifest.pi?.subagents?.agents ?? manifest["pi-subagents"]?.agents;
+    const relDirs =
+      typeof declared === "string"
+        ? [declared]
+        : Array.isArray(declared)
+          ? declared.filter((item): item is string => typeof item === "string")
+          : [];
+
+    for (const rel of relDirs) {
+      dirs.push(resolve(pkgDir, rel));
+    }
+  }
+  return dirs;
+}
+
+function agentDirs(): Array<{ path: string; source: AgentSource }> {
+  const configDir = getAgentConfigDir();
+  const projectPiDir = join(process.cwd(), ".pi");
+  const seen = new Set<string>();
+  const result: Array<{ path: string; source: AgentSource }> = [];
+  const push = (dir: string, source: AgentSource) => {
+    const resolved = resolve(dir);
+    if (seen.has(resolved)) return;
+    seen.add(resolved);
+    result.push({ path: resolved, source });
+  };
+
+  push(getBundledAgentsDir(), "package");
+  for (const dir of readPackageAgentDirs(configDir)) push(dir, "package");
+  for (const dir of readPackageAgentDirs(projectPiDir)) push(dir, "package");
+  push(join(configDir, "agents"), "global");
+  push(join(projectPiDir, "agents"), "project");
+
+  return result;
+}
+
 /**
  * Every agent that can be spawned, project tier shadowing global shadowing
- * bundled. Only the top-level session spawns, so there is nothing to narrow
- * this by.
+ * installed packages and bundled roles. Only the top-level session spawns, so
+ * there is nothing to narrow this by.
  */
 export function listAgents() {
   const agents = new Map<string, ListedAgentDefinition>();
-  const dirs: Array<{ path: string; source: AgentSource }> = [
-    { path: getBundledAgentsDir(), source: "package" },
-    { path: join(getAgentConfigDir(), "agents"), source: "global" },
-    { path: join(process.cwd(), ".pi", "agents"), source: "project" },
-  ];
 
-  for (const { path: dir, source } of dirs) {
+  for (const { path: dir, source } of agentDirs()) {
     if (!existsSync(dir)) continue;
     for (const file of readdirSync(dir).filter((entry) => entry.endsWith(".md"))) {
       const parsed = parseAgentDefinition(
@@ -132,14 +251,9 @@ export function listAgents() {
 }
 
 function loadAgentDefaults(agentName: string): AgentDefaults | null {
-  const configDir = getAgentConfigDir();
-  const candidates = [
-    join(process.cwd(), ".pi", "agents", `${agentName}.md`),
-    join(configDir, "agents", `${agentName}.md`),
-    join(getBundledAgentsDir(), `${agentName}.md`),
-  ];
-
-  for (const p of candidates) {
+  const dirs = agentDirs();
+  for (let i = dirs.length - 1; i >= 0; i -= 1) {
+    const p = join(dirs[i].path, `${agentName}.md`);
     if (!existsSync(p)) continue;
     const parsed = parseAgentDefinition(readFileSync(p, "utf8"), agentName);
     if (parsed) return parsed;

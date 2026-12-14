@@ -19,17 +19,17 @@ class InstallerTests(unittest.TestCase):
         self.home.mkdir()
         self.env = {**os.environ, "HOME": str(self.home), "COLUMNS": "120"}
         self.env.pop("CLAUDE_CONFIG_DIR", None)
+        self.env.pop("USKILLS_DIR", None)
 
-    def install(self, script):
+    def install(self, script, extra_env=None):
+        env = {**self.env, **(extra_env or {})}
         result = subprocess.run(
             ["bash", str(script)], cwd=self.directory,
-            env=self.env, text=True, capture_output=True,
+            env=env, text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_standalone_installer_preserves_settings_and_is_repeat_safe(self):
-        # Both shell quoting and config-dir quoting are observable by executing
-        # the installed command, not by requiring a particular command string.
         checkout = self.directory / "checkout with spaces ' and $dollars"
         checkout.mkdir()
         for name in ("setup-statusline.sh", "statusline.py"):
@@ -68,12 +68,17 @@ class InstallerTests(unittest.TestCase):
                 self.install(checkout / "setup-statusline.sh")
                 self.assertEqual(settings.read_bytes(), first)
 
-    def test_full_settings_installer_uses_same_footer_without_losing_hooks(self):
+    def test_full_settings_installer_wires_github_uskills_and_cleans_legacy_laimk(self):
         config = self.home / ".claude"
         config.mkdir()
         settings = config / "settings.json"
         hooks = {"Stop": [{"hooks": [{"type": "command", "command": "true"}]}]}
-        settings.write_text(json.dumps({"hooks": hooks, "env": {"KEEP_ME": "yes"}}))
+        settings.write_text(json.dumps({
+            "hooks": hooks,
+            "env": {"KEEP_ME": "yes"},
+            "enabledPlugins": {"laimk@laimk-config": True, "other@mp": True},
+            "extraKnownMarketplaces": {"laimk-config": {"source": {"source": "directory", "path": "/old"}}},
+        }))
         self.install(ROOT / "setup-settings.sh")
         first = settings.read_bytes()
         installed = json.loads(first)
@@ -93,31 +98,25 @@ class InstallerTests(unittest.TestCase):
         self.assertIs(installed["syncClaudeAiSkills"], False)
         self.assertIs(installed["syncClaudeAiPlugins"], False)
         self.assertEqual(installed["model"], "opus")
+        self.assertEqual(installed["enabledPlugins"], {"uskills@uskills": True, "other@mp": True})
+        self.assertEqual(
+            installed["extraKnownMarketplaces"],
+            {"uskills": {"source": {"source": "github", "repo": "madebymlai/uSkills"}}},
+        )
         self.assertEqual((self.home / ".config" / "beads" / "PRIME.md").resolve(), ROOT.parent / "beads" / "PRIME.md")
         self.assertEqual((self.home / ".local" / "bin" / "setup-bd").resolve(), ROOT.parent / "beads" / "setup-bd.sh")
         self.install(ROOT / "setup-settings.sh")
         self.assertEqual(settings.read_bytes(), first)
 
-    def test_agent_bodies_match_across_all_three_harnesses(self):
-        repo = ROOT.parent
-        agent_dirs = {
-            "claude": repo / "claude" / "agents",
-            "antigravity": repo / "agents",
-            "pi": repo / "pi" / "extensions" / "interactive-subagents" / "agents",
-        }
-        names = sorted(p.name for p in agent_dirs["claude"].glob("*.md"))
-        self.assertTrue(names)
-        for harness, directory in agent_dirs.items():
-            self.assertEqual(sorted(p.name for p in directory.glob("*.md")), names, harness)
-        for name in names:
-            bodies = {}
-            for harness, directory in agent_dirs.items():
-                text = (directory / name).read_text()
-                parts = text.split("---\n", 2)
-                self.assertEqual(len(parts), 3, f"{harness}/{name} missing YAML frontmatter")
-                bodies[harness] = parts[2]
-            self.assertEqual(bodies["antigravity"], bodies["claude"], f"antigravity/{name}")
-            self.assertEqual(bodies["pi"], bodies["claude"], f"pi/{name}")
+    def test_full_settings_installer_supports_local_uskills_override(self):
+        local_uskills = self.directory / "uSkills"
+        local_uskills.mkdir()
+        self.install(ROOT / "setup-settings.sh", extra_env={"USKILLS_DIR": str(local_uskills)})
+        installed = json.loads((self.home / ".claude" / "settings.json").read_text())
+        self.assertEqual(
+            installed["extraKnownMarketplaces"]["uskills"],
+            {"source": {"source": "directory", "path": str(local_uskills.resolve())}},
+        )
 
 
 if __name__ == "__main__":

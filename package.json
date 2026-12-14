@@ -15,9 +15,6 @@
     "extensions": [
       "./pi/extensions"
     ],
-    "skills": [
-      "./skills"
-    ],
     "themes": [
       "./pi/themes"
     ]

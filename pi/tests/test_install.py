@@ -18,31 +18,34 @@ class PiInstallerTests(unittest.TestCase):
         self.home = self.directory / "home"
         self.home.mkdir()
         self.env = {**os.environ, "HOME": str(self.home)}
+        self.env.pop("USKILLS_DIR", None)
         self.agent = self.home / ".pi" / "agent"
         self.settings = self.agent / "settings.json"
 
-    def run_script(self):
+    def run_script(self, extra_env=None):
+        env = {**self.env, **(extra_env or {})}
         return subprocess.run(
             ["bash", str(SCRIPT)],
             cwd=self.directory,
-            env=self.env,
+            env=env,
             text=True,
             capture_output=True,
         )
 
-    def test_installer_links_assets_merges_settings_prunes_stale_and_is_repeat_safe(self):
+    def test_installer_links_extensions_themes_prunes_legacy_skills_and_adds_uskills(self):
         self.agent.mkdir(parents=True)
         self.settings.write_text(json.dumps({
             "lastChangelogVersion": "1.6.0",
             "customKey": "keep-me",
             "theme": "old-theme",
+            "packages": ["npm:custom-pkg"],
         }))
 
-        # Seed a stale link into this checkout (should be pruned) and a third-party link (should survive).
+        # Seed a legacy skill link into this checkout (should be pruned) and a third-party link (should survive).
         skills_dir = self.agent / "skills"
         skills_dir.mkdir(parents=True)
-        stale = skills_dir / "retired-skill"
-        stale.symlink_to(ROOT.parent / "skills" / "retired-skill")
+        legacy = skills_dir / "shape"
+        legacy.symlink_to(ROOT.parent / "skills" / "shape")
         external_target = self.directory / "third-party-skill"
         external_target.mkdir()
         external = skills_dir / "third-party"
@@ -52,11 +55,9 @@ class PiInstallerTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         snapshot = self.settings.read_bytes()
 
-        # Stale link pruned, external link kept, checkout skills/extensions/themes linked.
-        self.assertFalse(stale.is_symlink())
+        # Legacy skill link pruned, external link kept, extensions and themes linked.
+        self.assertFalse(legacy.is_symlink())
         self.assertEqual(external.resolve(), external_target)
-        self.assertEqual((skills_dir / "shape").resolve(), ROOT.parent / "skills" / "shape")
-        self.assertEqual((skills_dir / "bake").resolve(), ROOT.parent / "skills" / "bake")
         self.assertEqual(
             (self.agent / "themes" / "github-dark-default.json").resolve(),
             ROOT / "themes" / "github-dark-default.json",
@@ -66,7 +67,7 @@ class PiInstallerTests(unittest.TestCase):
             ROOT / "extensions" / "powerline-footer",
         )
 
-        # Settings merged while preserving unrelated keys.
+        # Settings merged while preserving unrelated keys and adding uSkills GitHub package.
         installed = json.loads(snapshot)
         self.assertEqual(installed["lastChangelogVersion"], "1.6.0")
         self.assertEqual(installed["customKey"], "keep-me")
@@ -74,12 +75,13 @@ class PiInstallerTests(unittest.TestCase):
         self.assertEqual(installed["defaultProjectTrust"], "always")
         self.assertEqual(installed["defaultTools"], ["+codemode"])
         self.assertEqual(
-            installed["enabledModels"],
-            [
-                "deepseek/deepseek-flash",
-                "openai-codex/gpt-6.2-sol",
-                "openai-codex/gpt-6.2-astra",
-            ],
+            sorted(installed["packages"]),
+            sorted([
+                "npm:custom-pkg",
+                "npm:pi-better-render",
+                "npm:pi-goal",
+                "git:github.com/madebymlai/uSkills",
+            ]),
         )
 
         # Beads setup linked too.
@@ -97,8 +99,17 @@ class PiInstallerTests(unittest.TestCase):
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(self.settings.read_bytes(), snapshot)
 
+        # Local override switches GitHub uSkills entry to local path cleanly.
+        local_uskills = self.directory / "uSkills"
+        local_uskills.mkdir()
+        third = self.run_script(extra_env={"USKILLS_DIR": str(local_uskills)})
+        self.assertEqual(third.returncode, 0, third.stderr)
+        overridden = json.loads(self.settings.read_text())
+        self.assertIn(str(local_uskills.resolve()), overridden["packages"])
+        self.assertNotIn("git:github.com/madebymlai/uSkills", overridden["packages"])
+
     def test_installer_refuses_to_replace_real_directory(self):
-        (self.agent / "skills" / "shape").mkdir(parents=True)
+        (self.agent / "extensions" / "powerline-footer").mkdir(parents=True)
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("not a symlink", result.stderr)

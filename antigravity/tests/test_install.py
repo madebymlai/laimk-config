@@ -19,17 +19,20 @@ class InstallerTests(unittest.TestCase):
         self.home = self.directory / "home"
         self.home.mkdir()
         self.env = {**os.environ, "HOME": str(self.home), "COLUMNS": "120"}
+        self.env.pop("USKILLS_DIR", None)
+        self.env.pop("USKILLS_REPO", None)
         self.cli = self.home / ".gemini" / "antigravity-cli" / "settings.json"
         self.config = self.home / ".gemini" / "config"
 
-    def run_script(self, script):
+    def run_script(self, script, extra_env=None):
+        env = {**self.env, **(extra_env or {})}
         return subprocess.run(
             ["bash", str(script)], cwd=self.directory,
-            env=self.env, text=True, capture_output=True,
+            env=env, text=True, capture_output=True,
         )
 
-    def install(self, script):
-        result = self.run_script(script)
+    def install(self, script, extra_env=None):
+        result = self.run_script(script, extra_env=extra_env)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def render(self, settings):
@@ -42,8 +45,6 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("▱▱▱▱▱▱▱▱▱▱ 0", rendered.stdout)
 
     def test_standalone_installer_preserves_settings_and_is_repeat_safe(self):
-        # Shell quoting is observable by executing the installed command, not by
-        # requiring a particular command string.
         checkout = self.directory / "checkout with spaces ' and $dollars"
         checkout.mkdir()
         for name in ("setup-statusline.sh", "statusline.py"):
@@ -72,7 +73,7 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(self.cli.read_bytes(), first)
                 self.assertEqual(self.cli.stat().st_mode & 0o777, 0o600)
 
-    def test_full_installer_grants_every_permission_and_keeps_other_keys(self):
+    def test_full_installer_installs_uskills_from_github_and_cleans_legacy_laimk(self):
         self.cli.parent.mkdir(parents=True)
         self.cli.write_text(json.dumps({
             "trustedWorkspaces": ["/w"],
@@ -80,10 +81,23 @@ class InstallerTests(unittest.TestCase):
         }))
         self.config.mkdir(parents=True)
         (self.config / "config.json").write_text(json.dumps({
-            "plugins": {"swarm": {"enabled": True}, "other": {"enabled": True}},
+            "plugins": {"swarm": {"enabled": True}, "laimk": {"enabled": True}, "other": {"enabled": True}},
             "userSettings": {"remoteControlHostname": "host"},
         }))
-        self.install(ROOT / "setup-settings.sh")
+        legacy = self.config / "plugins" / "laimk"
+        legacy.parent.mkdir(parents=True)
+        legacy.symlink_to(ROOT.parent)
+
+        # Stub `agy` on PATH so the test verifies the GitHub install call offline.
+        bin_dir = self.directory / "bin"
+        bin_dir.mkdir()
+        log = self.directory / "agy.log"
+        stub = bin_dir / "agy"
+        stub.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> {log}\n")
+        stub.chmod(0o755)
+        extra_env = {"PATH": f"{bin_dir}:{os.environ['PATH']}"}
+
+        self.install(ROOT / "setup-settings.sh", extra_env=extra_env)
         snapshot = {p: p.read_bytes() for p in (self.cli, self.config / "config.json")}
 
         cli = json.loads(snapshot[self.cli])
@@ -101,23 +115,27 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(app["userSettings"]["remoteControlHostname"], "host")
         self.assertEqual(
             app["plugins"],
-            {"swarm": {"enabled": False}, "other": {"enabled": True}, "laimk": {"enabled": True}},
+            {"swarm": {"enabled": False}, "other": {"enabled": True}, "uskills": {"enabled": True}},
         )
-
-        link = self.config / "plugins" / "laimk"
-        self.assertEqual(link.resolve(), ROOT.parent)
-        self.assertTrue((link / ".antigravity-plugin" / "plugin.json").is_file())
+        self.assertFalse(legacy.exists() or legacy.is_symlink())
+        self.assertEqual(log.read_text().strip(), "plugin install https://github.com/madebymlai/uSkills")
         self.assertEqual((self.home / ".config" / "beads" / "PRIME.md").resolve(), ROOT.parent / "beads" / "PRIME.md")
         self.assertEqual((self.home / ".local" / "bin" / "setup-bd").resolve(), ROOT.parent / "beads" / "setup-bd.sh")
 
-        self.install(ROOT / "setup-settings.sh")
+        self.install(ROOT / "setup-settings.sh", extra_env=extra_env)
         for path, content in snapshot.items():
             self.assertEqual(path.read_bytes(), content, path)
-        self.assertEqual(link.resolve(), ROOT.parent)
 
-    def test_full_installer_refuses_to_replace_a_real_plugin_directory(self):
-        (self.config / "plugins" / "laimk").mkdir(parents=True)
-        result = self.run_script(ROOT / "setup-settings.sh")
+    def test_full_installer_links_local_uskills_override_and_refuses_real_dir(self):
+        local_uskills = self.directory / "uSkills"
+        local_uskills.mkdir()
+        self.install(ROOT / "setup-settings.sh", extra_env={"USKILLS_DIR": str(local_uskills)})
+        link = self.config / "plugins" / "uskills"
+        self.assertEqual(link.resolve(), local_uskills.resolve())
+
+        link.unlink()
+        link.mkdir(parents=True)
+        result = self.run_script(ROOT / "setup-settings.sh", extra_env={"USKILLS_DIR": str(local_uskills)})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("not a symlink", result.stderr)
 
