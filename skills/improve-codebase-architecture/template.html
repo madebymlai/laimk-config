@@ -306,30 +306,36 @@
         margin-bottom: 2rem;
       }
 
-      .scope-summary {
-        color: var(--ink-secondary);
-        font-size: 1.02rem;
-        text-wrap: pretty;
-        margin: 0 0 0.9rem;
+      .scope-block {
+        max-width: 72ch;
+        margin-bottom: 1.25rem;
       }
 
       .signal-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
         list-style: none;
         padding: 0;
-        margin: 0 0 1.25rem;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
       }
 
-      .signal-item {
+      .signal-list li {
+        position: relative;
+        padding-left: 1rem;
         font-family: var(--font-mono);
-        font-size: 0.76rem;
+        font-size: 0.8rem;
+        line-height: 1.5;
         color: var(--ink-secondary);
-        background: var(--recessed);
-        border: 1px solid var(--border);
-        padding: 0.25rem 0.6rem;
-        border-radius: var(--radius-sm);
+      }
+
+      .signal-list li::before {
+        content: "·";
+        position: absolute;
+        left: 0.1rem;
+        top: 0;
+        font-weight: 700;
+        color: var(--ink-muted);
       }
 
       /* Visual legend */
@@ -608,7 +614,7 @@
 
       .thesis-grid {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: 5.8rem minmax(0, 1fr);
         gap: 0.65rem 1.25rem;
         margin: 0;
       }
@@ -3256,27 +3262,41 @@
 
           const app = document.getElementById("app");
 
-          // Header (scope + centered legend)
-          const hasScope =
-            Boolean(report.scope?.summary) ||
-            (Array.isArray(report.scope?.signals) && report.scope.signals.length > 0);
+          // Header (scope + signals grid + centered legend)
+          const hasSignals =
+            Array.isArray(report.scope?.signals) && report.scope.signals.length > 0;
+          const hasScope = Boolean(report.scope?.summary) || hasSignals;
           const header = h(
             "header",
             { class: "report-header" },
             hasScope
               ? h(
                   "div",
-                  { class: "prose-col" },
-                  report.scope?.summary
-                    ? h("p", { class: "scope-summary" }, report.scope.summary)
-                    : null,
-                  report.scope?.signals && report.scope.signals.length > 0
-                    ? h(
-                        "ul",
-                        { class: "signal-list" },
-                        report.scope.signals.map((sig) => h("li", { class: "signal-item" }, sig)),
-                      )
-                    : null,
+                  { class: "scope-block" },
+                  h(
+                    "dl",
+                    { class: "thesis-grid" },
+                    report.scope?.summary
+                      ? [
+                          h("dt", { class: "thesis-term" }, "Scope"),
+                          h("dd", { class: "thesis-def" }, report.scope.summary),
+                        ]
+                      : null,
+                    hasSignals
+                      ? [
+                          h("dt", { class: "thesis-term" }, "Signals"),
+                          h(
+                            "dd",
+                            { class: "thesis-def" },
+                            h(
+                              "ul",
+                              { class: "signal-list" },
+                              report.scope.signals.map((sig) => h("li", null, sig)),
+                            ),
+                          ),
+                        ]
+                      : null,
+                  ),
                 )
               : null,
             h(
