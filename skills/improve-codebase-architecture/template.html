@@ -81,9 +81,9 @@
           --shallow-border: rgba(236, 234, 226, 0.28);
           --internal-bg: rgba(236, 234, 226, 0.06);
           --internal-border: rgba(236, 234, 226, 0.2);
-          --accent: #4ade80;
-          --accent-soft: rgba(74, 222, 128, 0.12);
-          --accent-border: rgba(74, 222, 128, 0.36);
+          --accent: #6bb88e;
+          --accent-soft: rgba(107, 184, 142, 0.11);
+          --accent-border: rgba(107, 184, 142, 0.3);
           --leak: #f87171;
           --leak-soft: rgba(248, 113, 113, 0.12);
           --leak-border: rgba(248, 113, 113, 0.42);
@@ -120,9 +120,9 @@
         --shallow-border: rgba(236, 234, 226, 0.28);
         --internal-bg: rgba(236, 234, 226, 0.06);
         --internal-border: rgba(236, 234, 226, 0.2);
-        --accent: #4ade80;
-        --accent-soft: rgba(74, 222, 128, 0.12);
-        --accent-border: rgba(74, 222, 128, 0.36);
+        --accent: #6bb88e;
+        --accent-soft: rgba(107, 184, 142, 0.11);
+        --accent-border: rgba(107, 184, 142, 0.3);
         --leak: #f87171;
         --leak-soft: rgba(248, 113, 113, 0.12);
         --leak-border: rgba(248, 113, 113, 0.42);
@@ -379,43 +379,94 @@
       }
 
       .top-rec {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 3.5px solid var(--accent);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.75rem 1.75rem;
+        text-decoration: none;
+        padding: 1.15rem 1.35rem;
+        max-width: 720px;
         border-radius: var(--radius-md);
-        padding: 1.25rem 1.5rem;
-        max-width: 78ch;
+        background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft));
+        border: 1px solid var(--border);
+        transition: border-color 140ms ease, background-color 140ms ease;
+      }
+
+      .top-rec:hover,
+      .top-rec:focus-visible {
+        border-color: var(--accent-border);
+        background: color-mix(in srgb, var(--surface) 84%, var(--accent-soft));
+        outline: none;
+      }
+
+      .top-rec-body {
+        min-width: 0;
       }
 
       .top-rec-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: var(--accent);
-        font-weight: 600;
-        margin: 0 0 0.4rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+        margin: 0 0 0.38rem;
+      }
+
+      .top-rec-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
       }
 
       .top-rec-title {
         font-family: var(--font-serif);
-        font-size: 1.38rem;
+        font-size: 1.35rem;
         font-weight: 500;
-        line-height: 1.25;
-        margin: 0 0 0.45rem;
+        line-height: 1.24;
+        color: var(--ink);
+        margin: 0 0 0.35rem;
       }
 
       .top-rec-reason {
-        margin: 0 0 0.75rem;
+        margin: 0;
+        font-size: 0.94rem;
         color: var(--ink-secondary);
         text-wrap: pretty;
       }
 
-      .top-rec-link {
+      .top-rec-cta {
         font-family: var(--font-mono);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
+        color: var(--ink-secondary);
+        padding: 0.3rem 0.65rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        transition: transform 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .top-rec:hover .top-rec-cta,
+      .top-rec:focus-visible .top-rec-cta {
         color: var(--accent);
-        font-weight: 500;
+        border-color: var(--accent-border);
+        transform: translateY(2px);
+      }
+
+      @media (max-width: 640px) {
+        .top-rec {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .top-rec-cta {
+          justify-self: start;
+        }
       }
 
       /* Clean editorial summary table */
@@ -3216,20 +3267,31 @@
           );
 
           // Top recommendation & overview table
-          const topCand = report.candidates.find(
+          const topIdx = report.candidates.findIndex(
             (c) => c.id === report.topRecommendation.candidateId,
           );
+          const topCand = topIdx >= 0 ? report.candidates[topIdx] : null;
+          const topRank = topIdx >= 0 ? `#${String(topIdx + 1).padStart(2, "0")}` : "View";
           const topRec = h(
-            "section",
-            { class: "top-rec", "aria-label": "Top recommendation" },
-            h("p", { class: "top-rec-label" }, "Top recommendation"),
-            h("h2", { class: "top-rec-title" }, topCand ? topCand.title : report.topRecommendation.candidateId),
-            h("p", { class: "top-rec-reason" }, report.topRecommendation.reason),
+            "a",
+            {
+              class: "top-rec",
+              href: `#candidate-${report.topRecommendation.candidateId}`,
+              "aria-label": `Top recommendation: ${topCand ? topCand.title : report.topRecommendation.candidateId}`,
+            },
             h(
-              "a",
-              { class: "top-rec-link", href: `#candidate-${report.topRecommendation.candidateId}` },
-              "Inspect candidate ↓",
+              "div",
+              { class: "top-rec-body" },
+              h(
+                "p",
+                { class: "top-rec-label" },
+                h("span", { class: "top-rec-dot", "aria-hidden": "true" }),
+                "Top recommendation",
+              ),
+              h("h2", { class: "top-rec-title" }, topCand ? topCand.title : report.topRecommendation.candidateId),
+              h("p", { class: "top-rec-reason" }, report.topRecommendation.reason),
             ),
+            h("span", { class: "top-rec-cta", "aria-hidden": "true" }, `${topRank} ↓`),
           );
 
           const table = h(
