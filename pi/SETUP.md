@@ -9,11 +9,11 @@ cd ~/git/laimk-config/pi
 
 `./setup-settings.sh` is repeat-safe and:
 
-- Links `extensions/*`, `skills/*`, and `themes/*` into `~/.pi/agent/` (pruning stale symlinks that pointed into this checkout; edits apply on the next `/reload`).
+- Links `extensions/*` and `themes/*` from `pi/`, and `skills/*` from the repo root, into `~/.pi/agent/` (pruning stale symlinks that pointed into this checkout; edits apply on the next `/reload`).
 - Merges personal defaults (`theme`, `defaultProvider`, `defaultModel`, `defaultThinkingLevel`, `packages`, `defaultProjectTrust`, `defaultTools`, `enabledModels`) into `~/.pi/agent/settings.json` while keeping other keys intact.
 - Links global `beads` config (`~/.config/beads/PRIME.md` and `~/.local/bin/setup-bd`) via `../beads/setup-bd.sh`.
 
-For a snapshot instead of symlinks: `cp -a ~/git/laimk-config/pi/. ~/.pi/agent/`.
+For a snapshot instead of symlinks: `cp -a ~/git/laimk-config/pi/. ~/git/laimk-config/skills ~/.pi/agent/`.
 
 ## Firecrawl
 

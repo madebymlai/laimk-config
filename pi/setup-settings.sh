@@ -9,8 +9,17 @@ set -euo pipefail
 command -v jq >/dev/null || { echo "setup-settings: jq is required" >&2; exit 1; }
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+root=$(dirname "$repo")
 agent_dir=$HOME/.pi/agent
 settings=$agent_dir/settings.json
+
+source_dir() {
+  if [[ $1 == skills ]]; then
+    echo "$root/skills"
+  else
+    echo "$repo/$1"
+  fi
+}
 
 install_deps=false
 case ${1:-} in
@@ -34,7 +43,8 @@ fi
 
 # Verify no target path is occupied by a real file or directory before mutating anything.
 for kind in extensions skills themes; do
-  for src in "$repo/$kind"/*; do
+  src_root=$(source_dir "$kind")
+  for src in "$src_root"/*; do
     [[ -e $src ]] || continue
     dst=$agent_dir/$kind/$(basename "$src")
     if [[ -e $dst && ! -L $dst ]]; then
@@ -45,18 +55,19 @@ for kind in extensions skills themes; do
 done
 
 for kind in extensions skills themes; do
+  src_root=$(source_dir "$kind")
   mkdir -p "$agent_dir/$kind"
   # Prune broken symlinks that pointed into this checkout.
   for entry in "$agent_dir/$kind"/*; do
     if [[ -L $entry && ! -e $entry ]]; then
       target=$(readlink "$entry")
-      if [[ $target == "$repo/$kind/"* ]]; then
+      if [[ $target == "$src_root/"* ]]; then
         rm "$entry"
         echo "setup-settings: pruned stale link $entry"
       fi
     fi
   done
-  for src in "$repo/$kind"/*; do
+  for src in "$src_root"/*; do
     [[ -e $src ]] || continue
     dst=$agent_dir/$kind/$(basename "$src")
     ln -sfn "$src" "$dst"

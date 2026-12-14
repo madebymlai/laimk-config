@@ -98,6 +98,27 @@ class InstallerTests(unittest.TestCase):
         self.install(ROOT / "setup-settings.sh")
         self.assertEqual(settings.read_bytes(), first)
 
+    def test_agent_bodies_match_across_all_three_harnesses(self):
+        repo = ROOT.parent
+        agent_dirs = {
+            "claude": repo / "claude" / "agents",
+            "antigravity": repo / "antigravity" / "plugins" / "laimk" / "agents",
+            "pi": repo / "pi" / "extensions" / "interactive-subagents" / "agents",
+        }
+        names = sorted(p.name for p in agent_dirs["claude"].glob("*.md"))
+        self.assertTrue(names)
+        for harness, directory in agent_dirs.items():
+            self.assertEqual(sorted(p.name for p in directory.glob("*.md")), names, harness)
+        for name in names:
+            bodies = {}
+            for harness, directory in agent_dirs.items():
+                text = (directory / name).read_text()
+                parts = text.split("---\n", 2)
+                self.assertEqual(len(parts), 3, f"{harness}/{name} missing YAML frontmatter")
+                bodies[harness] = parts[2]
+            self.assertEqual(bodies["antigravity"], bodies["claude"], f"antigravity/{name}")
+            self.assertEqual(bodies["pi"], bodies["claude"], f"pi/{name}")
+
 
 if __name__ == "__main__":
     unittest.main()

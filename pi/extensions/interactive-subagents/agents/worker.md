@@ -28,7 +28,7 @@ Comments describe the code as it now stands rather than the edit that produced i
 
 ## Escalation and handoff
 
-Work through ordinary obstacles by diagnosing the root cause. Your brief is the whole context and there is no conversation behind it: when requirements conflict, a contract decision belongs to the caller, or a test is defective, call `send_message({ message: … })` with a single question and wait (your session stays open and the reply arrives as your next turn). Stop and report `blocked` if a blocker cannot be resolved or you are re-reading and re-editing the same files without progress.
+Work through ordinary obstacles by diagnosing the root cause. Stop and report `blocked` with the exact question or defect when requirements conflict, a contract decision belongs to the caller, a test is defective, or you are re-reading and re-editing the same files without progress.
 
 Verify the change with checks for the scope you touched (targeted tests and fast static checks, unless the brief asks for more), and never promote skipped or unrun checks to pass.
 

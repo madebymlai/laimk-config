@@ -20,7 +20,7 @@ As models get smarter, agent workflows should get simpler. Instead of heavy mult
 
 ## Skills and subagents
 
-All three tool directories ship the same 8 skills:
+All three tools share a single [`skills/`](skills/) directory with 8 skills:
 
 - **User-invoked:** `shape`, `bake` (+ `SLICING.md`), `handoff` (write a fresh-session handoff file outside the workspace), `improve-codebase-architecture` (identify shallow modules and propose deepening refactors).
 - **Model-invoked:** `tdd` (test-first at agreed seams with non-laundered expectations), `diagnosing-bugs` (tight red loop, minimal repro, falsifiable hypotheses, mechanism gate before edits), `prototype` (throwaway code to answer a design or UI question), `writing-for-agents` (context pointers, leading words, and pruning no-ops).
@@ -35,11 +35,12 @@ Claude Code and Antigravity ship the same 5 subagents (with Pi providing subagen
 
 ## Layout
 
-One directory per tool, plus shared baseline rules and Beads tooling:
+Shared skills, baseline rules, Beads tooling, and one directory per tool:
 
-- [`claude/`](claude/README.md): Claude Code settings, Catppuccin Mocha Powerline status line, and the `laimk` plugin.
+- [`skills/`](skills/): Shared skills consumed by Claude Code (via `.claude-plugin/plugin.json`), Antigravity (via symlink), and Pi (via `pi/setup-settings.sh`).
+- [`claude/`](claude/README.md): Claude Code settings, Catppuccin Mocha Powerline status line, and Claude subagent definitions.
 - [`antigravity/`](antigravity/README.md): Antigravity settings, status line, and the `laimk` plugin.
-- [`pi/`](pi/README.md): Pi extensions (Powerline footer, subagents, background terminals, `fd`/`rg`, ask-user, Firecrawl), skills, and theme ([setup](pi/SETUP.md)).
+- [`pi/`](pi/README.md): Pi extensions (Powerline footer, subagents, background terminals, `fd`/`rg`, ask-user, Firecrawl) and theme ([setup](pi/SETUP.md)).
 - [`beads/`](beads/setup-bd.sh): Global `PRIME.md` and `setup-bd` initializer for ephemeral multi-slice work.
 - [`AGENTS.md`](AGENTS.md): Shared rules for git flow, review triage, domain types, and complexity.
 

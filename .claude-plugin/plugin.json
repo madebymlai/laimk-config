@@ -1,0 +1,15 @@
+{
+  "name": "laimk",
+  "version": "0.1.16",
+  "description": "Skills and subagents shared across Claude Code, Antigravity, and Pi: tdd, diagnosing-bugs, shape/bake workflow, and scout/worker/reviewer/designer/researcher agents.",
+  "author": {
+    "name": "laimk"
+  },
+  "agents": [
+    "./claude/agents/designer.md",
+    "./claude/agents/researcher.md",
+    "./claude/agents/reviewer.md",
+    "./claude/agents/scout.md",
+    "./claude/agents/worker.md"
+  ]
+}

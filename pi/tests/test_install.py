@@ -42,7 +42,7 @@ class PiInstallerTests(unittest.TestCase):
         skills_dir = self.agent / "skills"
         skills_dir.mkdir(parents=True)
         stale = skills_dir / "retired-skill"
-        stale.symlink_to(ROOT / "skills" / "retired-skill")
+        stale.symlink_to(ROOT.parent / "skills" / "retired-skill")
         external_target = self.directory / "third-party-skill"
         external_target.mkdir()
         external = skills_dir / "third-party"
@@ -55,8 +55,8 @@ class PiInstallerTests(unittest.TestCase):
         # Stale link pruned, external link kept, checkout skills/extensions/themes linked.
         self.assertFalse(stale.is_symlink())
         self.assertEqual(external.resolve(), external_target)
-        self.assertEqual((skills_dir / "shape").resolve(), ROOT / "skills" / "shape")
-        self.assertEqual((skills_dir / "bake").resolve(), ROOT / "skills" / "bake")
+        self.assertEqual((skills_dir / "shape").resolve(), ROOT.parent / "skills" / "shape")
+        self.assertEqual((skills_dir / "bake").resolve(), ROOT.parent / "skills" / "bake")
         self.assertEqual(
             (self.agent / "themes" / "github-dark-default.json").resolve(),
             ROOT / "themes" / "github-dark-default.json",

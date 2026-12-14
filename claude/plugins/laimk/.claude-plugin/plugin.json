@@ -1,8 +1,0 @@
-{
-  "name": "laimk",
-  "version": "0.1.15",
-  "description": "Skills and subagents ported from laimk: tdd, diagnosing-bugs, shape/bake workflow, and scout/worker/reviewer/designer/researcher agents.",
-  "author": {
-    "name": "laimk"
-  }
-}

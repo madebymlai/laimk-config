@@ -105,7 +105,7 @@ If the reply arrives while the sub-agent is still mid-turn, it is absorbed into 
 | **reviewer** | `openai-codex/gpt-6.2-astra` | `read`, `grep`, `find`, `ls`, `safe_bash`, graph tools | Reviews a diff it did not write |
 | **designer** | `openai-codex/gpt-6.2-astra` | `read`, `grep`, `find`, `ls`, graph tools | Proposes an interface, builds nothing |
 
-All five are autonomous (`auto-exit: true`) and carry their identity in the system prompt (`system-prompt: append`, except researcher which uses `replace`). The reviewer uses a fresh context and its own prompt. The designer is read-only by design rather than by accident: without a write tool it cannot slide from proposing into building, and several can be dispatched in parallel under different constraints to produce alternatives worth comparing. Each is also told, in that prompt, to `send_message` the orchestrator rather than guess when the task is ambiguous — `send_message` is granted to every sub-agent regardless of its `tools:` line.
+All five are autonomous (`auto-exit: true`) and carry their identity in the system prompt (`system-prompt: append`, except researcher which uses `replace`). The reviewer uses a fresh context and its own prompt. The designer is read-only by design rather than by accident: without a write tool it cannot slide from proposing into building, and several can be dispatched in parallel under different constraints to produce alternatives worth comparing. `send_message` is granted to every sub-agent regardless of its `tools:` line, and its prompt guidelines tell sub-agents to ask the orchestrator rather than guess when the brief is ambiguous.
 
 ## Custom agents
 

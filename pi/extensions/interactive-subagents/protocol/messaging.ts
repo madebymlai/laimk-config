@@ -294,6 +294,7 @@ export function registerSendMessage(
     promptGuidelines: [
       "Leave `to` unset to reach the agent that spawned you. Any other recipient is a sub-agent's display name.",
       "Display names come from the spawn acknowledgement, the widget, and the follow-up line on a result. Name one wrong and the error lists the names that exist.",
+      "Your brief is the whole context and there is no conversation behind it: when a requirement, intent, target, or contract decision is missing or ambiguous, ask the agent that spawned you instead of guessing.",
       "Ask one thing per message. Make separate calls for unrelated questions.",
       "Give enough context that the recipient can act without re-reading your whole task.",
       "After messaging the agent that spawned you, stop and wait. Their reply arrives as your next turn.",
