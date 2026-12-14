@@ -301,14 +301,11 @@
 
       /* Report header */
       .report-header {
-        padding-bottom: 0;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 2rem;
+        margin-bottom: 1.75rem;
       }
 
       .scope-block {
         max-width: 72ch;
-        margin-bottom: 1.25rem;
       }
 
       .signal-list {
@@ -347,6 +344,8 @@
         gap: 0.55rem 1.25rem;
         padding: 0.9rem 0;
         border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2.25rem;
         font-size: 0.8rem;
         color: var(--ink-secondary);
       }
@@ -410,7 +409,7 @@
 
       /* Executive Overview table */
       .overview {
-        margin-bottom: 3.25rem;
+        margin-bottom: 2.25rem;
       }
 
       /* Clean editorial summary table */
@@ -578,6 +577,11 @@
         padding-top: 2.5rem;
         border-top: 1px solid var(--border-strong);
         scroll-margin-top: 4rem;
+      }
+
+      .candidate:first-child {
+        padding-top: 0;
+        border-top: 0;
       }
 
       .candidate-head {
@@ -3262,15 +3266,15 @@
 
           const app = document.getElementById("app");
 
-          // Header (scope + signals grid + centered legend)
+          // Header (scope + signals grid, optional)
           const hasSignals =
             Array.isArray(report.scope?.signals) && report.scope.signals.length > 0;
           const hasScope = Boolean(report.scope?.summary) || hasSignals;
-          const header = h(
-            "header",
-            { class: "report-header" },
-            hasScope
-              ? h(
+          const header = hasScope
+            ? h(
+                "header",
+                { class: "report-header" },
+                h(
                   "div",
                   { class: "scope-block" },
                   h(
@@ -3297,26 +3301,24 @@
                         ]
                       : null,
                   ),
-                )
-              : null,
-            h(
-              "div",
-              {
-                class: "legend",
-                "aria-label": "Visual legend",
-                style: hasScope ? undefined : "border-top: 0;",
-              },
-              LEGEND_ITEMS.map((item) =>
-                attachTooltip(
-                  h(
-                    "span",
-                    { class: "legend-item" },
-                    h("span", { class: `swatch ${item.swatchClass}` }),
-                    item.label,
-                  ),
-                  item.label,
-                  item.description,
                 ),
+              )
+            : null;
+
+          // Visual legend band (bridges overview table and candidate diagrams)
+          const legend = h(
+            "div",
+            { class: "legend", "aria-label": "Visual legend" },
+            LEGEND_ITEMS.map((item) =>
+              attachTooltip(
+                h(
+                  "span",
+                  { class: "legend-item" },
+                  h("span", { class: `swatch ${item.swatchClass}` }),
+                  item.label,
+                ),
+                item.label,
+                item.description,
               ),
             ),
           );
@@ -3378,7 +3380,8 @@
             h("span", null, "Tip: drag to pan SVG diagrams, Ctrl/⌘ + scroll to zoom, hover graph modules to trace before → after."),
           );
 
-          app.append(header, overview, candidatesEl, footer);
+          if (header) app.appendChild(header);
+          app.append(overview, legend, candidatesEl, footer);
 
           // Wait for editorial fonts so Canvas text metrics match rendered glyphs
           const waitFonts =
