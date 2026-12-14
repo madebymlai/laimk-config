@@ -370,103 +370,9 @@
         border: 1.5px solid var(--accent);
       }
 
-      /* Executive Overview (Top recommendation + Table) */
+      /* Executive Overview table */
       .overview {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2rem;
-        margin-bottom: 3.5rem;
-      }
-
-      .top-rec {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.75rem 1.75rem;
-        text-decoration: none;
-        padding: 1.15rem 1.35rem;
-        max-width: 720px;
-        border-radius: var(--radius-md);
-        background: color-mix(in srgb, var(--surface) 92%, var(--accent-soft));
-        border: 1px solid var(--border);
-        transition: border-color 140ms ease, background-color 140ms ease;
-      }
-
-      .top-rec:hover,
-      .top-rec:focus-visible {
-        border-color: var(--accent-border);
-        background: color-mix(in srgb, var(--surface) 84%, var(--accent-soft));
-        outline: none;
-      }
-
-      .top-rec-body {
-        min-width: 0;
-      }
-
-      .top-rec-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--ink-muted);
-        font-weight: 500;
-        margin: 0 0 0.38rem;
-      }
-
-      .top-rec-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-        flex-shrink: 0;
-      }
-
-      .top-rec-title {
-        font-family: var(--font-serif);
-        font-size: 1.35rem;
-        font-weight: 500;
-        line-height: 1.24;
-        color: var(--ink);
-        margin: 0 0 0.35rem;
-      }
-
-      .top-rec-reason {
-        margin: 0;
-        font-size: 0.94rem;
-        color: var(--ink-secondary);
-        text-wrap: pretty;
-      }
-
-      .top-rec-cta {
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
-        color: var(--ink-secondary);
-        padding: 0.3rem 0.65rem;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border);
-        background: var(--surface);
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-        transition: transform 140ms ease, border-color 140ms ease, color 140ms ease;
-      }
-
-      .top-rec:hover .top-rec-cta,
-      .top-rec:focus-visible .top-rec-cta {
-        color: var(--accent);
-        border-color: var(--accent-border);
-        transform: translateY(2px);
-      }
-
-      @media (max-width: 640px) {
-        .top-rec {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .top-rec-cta {
-          justify-self: start;
-        }
+        margin-bottom: 3.25rem;
       }
 
       /* Clean editorial summary table */
@@ -510,6 +416,13 @@
         font-family: var(--font-mono);
         color: var(--ink-muted);
         font-size: 0.8rem;
+      }
+
+      .summary-table .cand-title-wrap {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem;
       }
 
       .summary-table td.cand-link a {
@@ -556,6 +469,22 @@
         color: var(--ink-secondary);
         background: var(--recessed);
         border-color: var(--border);
+      }
+
+      .badge-top {
+        gap: 0.35rem;
+        color: var(--ink);
+        background: var(--surface);
+        border-color: var(--accent-border);
+      }
+
+      .badge-top::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
       }
 
       .badge.has-tip {
@@ -1615,6 +1544,15 @@
             label: meta.label,
             className: "badge-dep",
             description: meta.description,
+          });
+        }
+
+        function renderTopBadge(candidateId) {
+          if (report.topRecommendation?.candidateId !== candidateId) return null;
+          return renderBadge({
+            label: "Top pick",
+            className: "badge-top",
+            description: report.topRecommendation.reason,
           });
         }
 
@@ -3136,6 +3074,7 @@
               "div",
               { class: "candidate-meta" },
               h("span", { class: "candidate-rank" }, rank),
+              renderTopBadge(candidate.id),
               renderStrengthBadge(candidate.strength),
               renderDependencyBadge(candidate.dependencyCategory),
             ),
@@ -3266,34 +3205,7 @@
             ),
           );
 
-          // Top recommendation & overview table
-          const topIdx = report.candidates.findIndex(
-            (c) => c.id === report.topRecommendation.candidateId,
-          );
-          const topCand = topIdx >= 0 ? report.candidates[topIdx] : null;
-          const topRank = topIdx >= 0 ? `#${String(topIdx + 1).padStart(2, "0")}` : "View";
-          const topRec = h(
-            "a",
-            {
-              class: "top-rec",
-              href: `#candidate-${report.topRecommendation.candidateId}`,
-              "aria-label": `Top recommendation: ${topCand ? topCand.title : report.topRecommendation.candidateId}`,
-            },
-            h(
-              "div",
-              { class: "top-rec-body" },
-              h(
-                "p",
-                { class: "top-rec-label" },
-                h("span", { class: "top-rec-dot", "aria-hidden": "true" }),
-                "Top recommendation",
-              ),
-              h("h2", { class: "top-rec-title" }, topCand ? topCand.title : report.topRecommendation.candidateId),
-              h("p", { class: "top-rec-reason" }, report.topRecommendation.reason),
-            ),
-            h("span", { class: "top-rec-cta", "aria-hidden": "true" }, `${topRank} ↓`),
-          );
-
+          // Overview table
           const table = h(
             "div",
             { class: "summary-table-wrap" },
@@ -3324,7 +3236,12 @@
                     h(
                       "td",
                       { class: "cand-link" },
-                      h("a", { href: `#candidate-${c.id}` }, c.title),
+                      h(
+                        "span",
+                        { class: "cand-title-wrap" },
+                        h("a", { href: `#candidate-${c.id}` }, c.title),
+                        renderTopBadge(c.id),
+                      ),
                     ),
                     h("td", null, renderStrengthBadge(c.strength)),
                     h("td", null, renderDependencyBadge(c.dependencyCategory)),
@@ -3335,7 +3252,7 @@
             ),
           );
 
-          const overview = h("section", { class: "overview" }, topRec, table);
+          const overview = h("section", { class: "overview" }, table);
 
           const candidatesEl = h(
             "section",
