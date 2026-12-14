@@ -445,13 +445,6 @@
         font-size: 0.8rem;
       }
 
-      .summary-table .cand-title-wrap {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.55rem;
-      }
-
       .summary-table td.cand-link a {
         font-weight: 500;
         text-decoration: none;
@@ -3315,12 +3308,7 @@
                     h(
                       "td",
                       { class: "cand-link" },
-                      h(
-                        "span",
-                        { class: "cand-title-wrap" },
-                        h("a", { href: `#candidate-${c.id}` }, c.title),
-                        renderTopBadge(c.id),
-                      ),
+                      h("a", { href: `#candidate-${c.id}` }, c.title),
                     ),
                     h("td", null, renderStrengthBadge(c.strength)),
                     h("td", null, renderDependencyBadge(c.dependencyCategory)),
