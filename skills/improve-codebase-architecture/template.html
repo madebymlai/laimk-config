@@ -43,6 +43,9 @@
         --seam: #9a5b13;
         --seam-soft: rgba(154, 91, 19, 0.09);
         --seam-border: rgba(154, 91, 19, 0.42);
+        --gold: #c98a12;
+        --gold-soft: rgba(201, 138, 18, 0.1);
+        --gold-border: rgba(201, 138, 18, 0.42);
         --test-accent: #1d4ed8;
         --test-soft: rgba(29, 78, 216, 0.08);
         --test-border: rgba(29, 78, 216, 0.32);
@@ -90,6 +93,9 @@
           --seam: #fbbf24;
           --seam-soft: rgba(251, 191, 36, 0.12);
           --seam-border: rgba(251, 191, 36, 0.44);
+          --gold: #eab949;
+          --gold-soft: rgba(234, 185, 73, 0.11);
+          --gold-border: rgba(234, 185, 73, 0.38);
           --test-accent: #60a5fa;
           --test-soft: rgba(96, 165, 250, 0.12);
           --test-border: rgba(96, 165, 250, 0.38);
@@ -129,6 +135,9 @@
         --seam: #fbbf24;
         --seam-soft: rgba(251, 191, 36, 0.12);
         --seam-border: rgba(251, 191, 36, 0.44);
+        --gold: #eab949;
+        --gold-soft: rgba(234, 185, 73, 0.11);
+        --gold-border: rgba(234, 185, 73, 0.38);
         --test-accent: #60a5fa;
         --test-soft: rgba(96, 165, 250, 0.12);
         --test-border: rgba(96, 165, 250, 0.38);
@@ -492,16 +501,14 @@
       .badge-top {
         gap: 0.35rem;
         color: var(--ink);
-        background: var(--surface);
-        border-color: var(--accent-border);
+        background: var(--gold-soft);
+        border-color: var(--gold-border);
       }
 
-      .badge-top::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
+      .badge-top-icon {
+        width: 11px;
+        height: 11px;
+        color: var(--gold);
         flex-shrink: 0;
       }
 
@@ -1571,10 +1578,11 @@
           return el;
         }
 
-        function renderBadge({ label, className, description }) {
+        function renderBadge({ label, className, description, icon }) {
           const el = h(
             "span",
             { class: `badge ${className}${description ? " has-tip" : ""}` },
+            icon || null,
             label,
           );
           return attachTooltip(el, label, description);
@@ -1600,10 +1608,23 @@
 
         function renderTopBadge(candidateId) {
           if (report.topRecommendation?.candidateId !== candidateId) return null;
+          const star = s(
+            "svg",
+            {
+              class: "badge-top-icon",
+              viewBox: "0 0 16 16",
+              fill: "currentColor",
+              "aria-hidden": "true",
+            },
+            s("path", {
+              d: "M8 1.2l2.06 4.17 4.6.67-3.33 3.25.79 4.58L8 11.7l-4.12 2.17.79-4.58L1.34 6.04l4.6-.67L8 1.2z",
+            }),
+          );
           return renderBadge({
             label: "Top pick",
             className: "badge-top",
             description: report.topRecommendation.reason,
+            icon: star,
           });
         }
 
