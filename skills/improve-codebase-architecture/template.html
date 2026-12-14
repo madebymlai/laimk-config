@@ -40,15 +40,18 @@
         --leak: #b91c1c;
         --leak-soft: rgba(185, 28, 28, 0.09);
         --leak-border: rgba(185, 28, 28, 0.36);
-        --seam: #9a5b13;
-        --seam-soft: rgba(154, 91, 19, 0.09);
-        --seam-border: rgba(154, 91, 19, 0.42);
+        --warn: #9a5b13;
+        --warn-soft: rgba(154, 91, 19, 0.09);
+        --warn-border: rgba(154, 91, 19, 0.4);
+        --seam: #0f766e;
+        --seam-soft: rgba(15, 118, 110, 0.08);
+        --seam-border: rgba(15, 118, 110, 0.42);
         --gold: #c98a12;
         --gold-soft: rgba(201, 138, 18, 0.1);
         --gold-border: rgba(201, 138, 18, 0.42);
-        --test-accent: #1d4ed8;
-        --test-soft: rgba(29, 78, 216, 0.08);
-        --test-border: rgba(29, 78, 216, 0.32);
+        --test-accent: #6d4c8f;
+        --test-soft: rgba(109, 76, 143, 0.09);
+        --test-border: rgba(109, 76, 143, 0.38);
         --edge: #57534a;
         --link-highlight: #0f766e;
         --font-serif: "Newsreader", Charter, Georgia, Cambria, serif;
@@ -90,15 +93,18 @@
           --leak: #f87171;
           --leak-soft: rgba(248, 113, 113, 0.12);
           --leak-border: rgba(248, 113, 113, 0.42);
-          --seam: #fbbf24;
-          --seam-soft: rgba(251, 191, 36, 0.12);
-          --seam-border: rgba(251, 191, 36, 0.44);
+          --warn: #e2ad42;
+          --warn-soft: rgba(226, 173, 66, 0.11);
+          --warn-border: rgba(226, 173, 66, 0.4);
+          --seam: #52b2a9;
+          --seam-soft: rgba(82, 178, 169, 0.11);
+          --seam-border: rgba(82, 178, 169, 0.42);
           --gold: #eab949;
           --gold-soft: rgba(234, 185, 73, 0.11);
           --gold-border: rgba(234, 185, 73, 0.38);
-          --test-accent: #60a5fa;
-          --test-soft: rgba(96, 165, 250, 0.12);
-          --test-border: rgba(96, 165, 250, 0.38);
+          --test-accent: #b49ae0;
+          --test-soft: rgba(180, 154, 224, 0.12);
+          --test-border: rgba(180, 154, 224, 0.4);
           --edge: #9b968a;
           --link-highlight: #2dd4bf;
         }
@@ -132,15 +138,18 @@
         --leak: #f87171;
         --leak-soft: rgba(248, 113, 113, 0.12);
         --leak-border: rgba(248, 113, 113, 0.42);
-        --seam: #fbbf24;
-        --seam-soft: rgba(251, 191, 36, 0.12);
-        --seam-border: rgba(251, 191, 36, 0.44);
+        --warn: #e2ad42;
+        --warn-soft: rgba(226, 173, 66, 0.11);
+        --warn-border: rgba(226, 173, 66, 0.4);
+        --seam: #52b2a9;
+        --seam-soft: rgba(82, 178, 169, 0.11);
+        --seam-border: rgba(82, 178, 169, 0.42);
         --gold: #eab949;
         --gold-soft: rgba(234, 185, 73, 0.11);
         --gold-border: rgba(234, 185, 73, 0.38);
-        --test-accent: #60a5fa;
-        --test-soft: rgba(96, 165, 250, 0.12);
-        --test-border: rgba(96, 165, 250, 0.38);
+        --test-accent: #b49ae0;
+        --test-soft: rgba(180, 154, 224, 0.12);
+        --test-border: rgba(180, 154, 224, 0.4);
         --edge: #9b968a;
         --link-highlight: #2dd4bf;
       }
@@ -474,9 +483,9 @@
       }
 
       .badge-worth-exploring {
-        color: var(--seam);
-        background: var(--seam-soft);
-        border-color: var(--seam-border);
+        color: var(--warn);
+        background: var(--warn-soft);
+        border-color: var(--warn-border);
       }
 
       .badge-speculative {
@@ -1066,8 +1075,8 @@
       }
 
       .mass-interface {
-        background: var(--seam-soft);
-        border-bottom: 1.5px dashed var(--seam-border);
+        background: var(--warn-soft);
+        border-bottom: 1.5px dashed var(--warn-border);
       }
 
       .mass-module.kind-deep .mass-interface {
