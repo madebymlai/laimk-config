@@ -21,7 +21,7 @@ If validation exits non-zero, fix the reported paths and rerun. Open the printed
   "repo": "org/repo",
   "date": "YYYY-MM-DD",
   "scope": {
-    "summary": "One sentence stating what area was scoped and why.",
+    "summary": "Optional: set only when scoped to a specific area or user-named direction.",
     "signals": ["hotspot or change-coupling signal from git log"]
   },
   "topRecommendation": {

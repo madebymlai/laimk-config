@@ -387,7 +387,9 @@ export function validateReport(data) {
     if (!isRecord(data.scope)) {
       errors.push("report.scope: must be an object");
     } else {
-      requireString(data.scope, "summary", "report.scope", errors);
+      if (data.scope.summary !== undefined && !isNonEmptyString(data.scope.summary)) {
+        errors.push("report.scope.summary: must be a non-empty string when provided");
+      }
       if (data.scope.signals !== undefined) {
         validateStringArray(data.scope.signals, "report.scope.signals", errors, {
           allowEmpty: true,

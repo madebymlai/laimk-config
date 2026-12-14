@@ -467,6 +467,13 @@ test("validateReport rejects candidate.id containing spaces or SVG-breaking char
   );
 });
 
+test("validateReport accepts scope with signals only (summary omitted)", () => {
+  const report = makeValidReport();
+  delete report.scope.summary;
+  const result = validateReport(report);
+  assert.equal(result.ok, true, `Expected valid report, got: ${result.errors.join("; ")}`);
+});
+
 test("validateReport rejects empty evidence.explanation when provided", () => {
   const report = makeValidReport();
   report.candidates[0].evidence.explanation = "   ";
