@@ -105,15 +105,15 @@ class InstallerTests(unittest.TestCase):
         )
 
         link = self.config / "plugins" / "laimk"
-        self.assertEqual(link.resolve(), ROOT / "plugins" / "laimk")
-        self.assertTrue((link / "plugin.json").is_file())
+        self.assertEqual(link.resolve(), ROOT.parent)
+        self.assertTrue((link / ".antigravity-plugin" / "plugin.json").is_file())
         self.assertEqual((self.home / ".config" / "beads" / "PRIME.md").resolve(), ROOT.parent / "beads" / "PRIME.md")
         self.assertEqual((self.home / ".local" / "bin" / "setup-bd").resolve(), ROOT.parent / "beads" / "setup-bd.sh")
 
         self.install(ROOT / "setup-settings.sh")
         for path, content in snapshot.items():
             self.assertEqual(path.read_bytes(), content, path)
-        self.assertEqual(link.resolve(), ROOT / "plugins" / "laimk")
+        self.assertEqual(link.resolve(), ROOT.parent)
 
     def test_full_installer_refuses_to_replace_a_real_plugin_directory(self):
         (self.config / "plugins" / "laimk").mkdir(parents=True)

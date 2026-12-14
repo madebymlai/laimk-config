@@ -2,7 +2,7 @@
 # Merge laimk's Antigravity settings:
 #   ~/.gemini/antigravity-cli/settings.json  CLI preferences and maximum permissions
 #   ~/.gemini/config/config.json             App/IDE permission preset, laimk enabled, swarm disabled
-#   ~/.gemini/config/plugins/laimk           symlink to this checkout's plugin
+#   ~/.gemini/config/plugins/laimk           symlink to this checkout's root plugin
 # The keys below overwrite the same keys there; every other key is kept, and
 # permission allow rules are added to the existing ones. Also installs the
 # shared Powerline status line. Safe to run again.
@@ -72,14 +72,15 @@ merge "$cli_settings" 600 '
 
 merge "$config_dir/config.json" 644 '. * $ours' --argjson ours "$app"
 
-# The laimk plugin loads from this checkout, wherever it is.
+# The laimk plugin loads from the repository root (one level up), wherever it is.
+root=$(dirname "$repo")
 link=$config_dir/plugins/laimk
 if [[ -e $link && ! -L $link ]]; then
   echo "setup-settings: $link exists and is not a symlink; move it aside first" >&2
   exit 1
 fi
 mkdir -p "$config_dir/plugins"
-ln -sfn "$repo/plugins/laimk" "$link"
-echo "setup-settings: linked $link -> $repo/plugins/laimk"
+ln -sfn "$root" "$link"
+echo "setup-settings: linked $link -> $root"
 
-"$(dirname "$repo")/beads/setup-bd.sh"
+"$root/beads/setup-bd.sh"

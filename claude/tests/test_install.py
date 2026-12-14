@@ -102,7 +102,7 @@ class InstallerTests(unittest.TestCase):
         repo = ROOT.parent
         agent_dirs = {
             "claude": repo / "claude" / "agents",
-            "antigravity": repo / "antigravity" / "plugins" / "laimk" / "agents",
+            "antigravity": repo / "agents",
             "pi": repo / "pi" / "extensions" / "interactive-subagents" / "agents",
         }
         names = sorted(p.name for p in agent_dirs["claude"].glob("*.md"))

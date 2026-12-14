@@ -1,0 +1,25 @@
+{
+  "name": "laimk-config",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "dependencies": {
+    "defuddle": "^0.19.3",
+    "playwright-core": "^1.49.0",
+    "shell-quote": "^1.8.3",
+    "unpdf": "^1.4.0"
+  },
+  "pi": {
+    "extensions": [
+      "./pi/extensions"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "themes": [
+      "./pi/themes"
+    ]
+  }
+}

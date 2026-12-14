@@ -35,24 +35,32 @@ Claude Code and Antigravity ship the same 5 subagents (with Pi providing subagen
 
 ## Layout
 
-Shared skills, baseline rules, Beads tooling, and one directory per tool:
+Shared skills, root plugin/package manifests, baseline rules, Beads tooling, and one directory per tool:
 
-- [`skills/`](skills/): Shared skills consumed by Claude Code (via `.claude-plugin/plugin.json`), Antigravity (via symlink), and Pi (via `pi/setup-settings.sh`).
-- [`claude/`](claude/README.md): Claude Code settings, Catppuccin Mocha Powerline status line, and Claude subagent definitions.
-- [`antigravity/`](antigravity/README.md): Antigravity settings, status line, and the `laimk` plugin.
+- [`skills/`](skills/): Shared skills consumed by Claude Code (`.claude-plugin/plugin.json`), Antigravity (`.antigravity-plugin/plugin.json`), Pi (`package.json` / `pi/setup-settings.sh`), and `npx skills`.
+- [`agents/`](agents/): Antigravity subagent definitions (paired with `.antigravity-plugin/plugin.json` at the repo root).
+- [`claude/`](claude/README.md): Claude Code settings, Catppuccin Mocha Powerline status line, and Claude subagent definitions (`claude/agents/`).
+- [`antigravity/`](antigravity/README.md): Antigravity settings and status line.
 - [`pi/`](pi/README.md): Pi extensions (Powerline footer, subagents, background terminals, `fd`/`rg`, ask-user, Firecrawl) and theme ([setup](pi/SETUP.md)).
 - [`beads/`](beads/setup-bd.sh): Global `PRIME.md` and `setup-bd` initializer for ephemeral multi-slice work.
 - [`AGENTS.md`](AGENTS.md): Shared rules for git flow, review triage, domain types, and complexity.
 
 ## Install or borrow pieces
 
-Clone the repo and follow the guide for the tool you use:
+All three harnesses can install the skills and subagents straight from GitHub without cloning:
+
+- **Claude Code:** `/plugin marketplace add madebymlai/laimk-config`, then `/plugin install laimk@laimk-config`
+- **Antigravity:** `agy plugin install https://github.com/madebymlai/laimk-config`
+- **Pi:** `pi install git:github.com/madebymlai/laimk-config`
+- **Skills only (any harness):** `npx skills add madebymlai/laimk-config`
+
+For the status lines, Beads setup, or personal settings overrides, clone the repo and follow the tool's guide:
 
 ```sh
 git clone https://github.com/madebymlai/laimk-config ~/git/laimk-config
 ```
 
-- [Claude Code](claude/README.md): install the plugin alone straight from GitHub without a checkout (`/plugin marketplace add madebymlai/laimk-config`, then `/plugin install laimk@laimk-config`), install only the status line, or run `./setup-settings.sh`.
+- [Claude Code](claude/README.md): install only the status line (`./setup-statusline.sh`), or run `./setup-settings.sh`.
 - [Antigravity](antigravity/README.md): install only the status line (`./setup-statusline.sh`) or the full setup (`./setup-settings.sh`).
 - [Pi](pi/SETUP.md): run `./setup-settings.sh` (pass `--deps` to install extension dependencies).
 

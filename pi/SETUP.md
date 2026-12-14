@@ -1,5 +1,15 @@
 # Setup
 
+## Install as a Pi package (no clone)
+
+Install the extensions, skills, subagents, and theme straight from GitHub:
+
+```sh
+pi install git:github.com/madebymlai/laimk-config
+```
+
+## Full local setup (checkout + personal settings)
+
 Requires Bash and `jq`. Run from `pi/` (pass `--deps` on a fresh clone to run `npm install` in `pi/` and `extensions/*/`):
 
 ```sh
