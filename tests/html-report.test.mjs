@@ -53,6 +53,7 @@ function makeValidReport() {
           ],
           callers: "7 HTTP handlers and 1 CLI importer call submitOrder(); none depend on Validator or Repo directly.",
           testingSeam: "Inject in-memory PricingAdapter at PricingPort; replace per-wrapper unit tests with OrderIntake tests.",
+          explanation: "Git history shows 14 of the last 18 edits to order intake also touched pricing quote serialization.\n\nMoving quote lookup behind PricingPort keeps the domain invariant atomic and lets tests swap the remote pricing service cleanly.",
         },
         diagram: {
           type: "graph",
@@ -463,6 +464,17 @@ test("validateReport rejects candidate.id containing spaces or SVG-breaking char
   assert.ok(
     result.errors.some((e) => e.includes("candidates[0].id")),
     `Expected candidate.id error, got: ${result.errors.join("; ")}`,
+  );
+});
+
+test("validateReport rejects empty evidence.explanation when provided", () => {
+  const report = makeValidReport();
+  report.candidates[0].evidence.explanation = "   ";
+  const result = validateReport(report);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.errors.some((e) => e.includes("evidence.explanation")),
+    `Expected evidence.explanation error, got: ${result.errors.join("; ")}`,
   );
 });
 

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
     />
     <script src="https://cdn.jsdelivr.net/npm/elkjs@0.12.2/lib/elk.bundled.js"></script>
     <style>
@@ -49,8 +49,8 @@
         --edge: #57534a;
         --link-highlight: #0f766e;
         --font-serif: "Newsreader", Charter, Georgia, Cambria, serif;
-        --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --font-sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         --radius-sm: 4px;
         --radius-md: 8px;
         --radius-lg: 12px;
@@ -505,6 +505,57 @@
         color: var(--ink-secondary);
         background: var(--recessed);
         border-color: var(--border);
+      }
+
+      .badge.has-tip {
+        cursor: help;
+        transition: border-color 120ms ease, background-color 120ms ease;
+      }
+
+      .badge.has-tip:hover,
+      .badge.has-tip:focus-visible {
+        border-color: var(--border-strong);
+        outline: none;
+      }
+
+      .badge.has-tip:focus-visible {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 28%, transparent);
+      }
+
+      /* Shared floating pill popover */
+      .pill-popover {
+        position: fixed;
+        z-index: 60;
+        max-width: min(340px, calc(100vw - 24px));
+        padding: 0.65rem 0.85rem;
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+        font-family: var(--font-sans);
+        font-size: 0.83rem;
+        line-height: 1.48;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(3px);
+        transition: opacity 110ms ease, transform 110ms ease;
+      }
+
+      .pill-popover.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .pill-popover-title {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-muted);
+        margin-bottom: 0.28rem;
       }
 
       /* Candidate article */
@@ -1152,6 +1203,31 @@
         margin-right: 0.5rem;
       }
 
+      .evidence-explanation {
+        padding-top: 0.65rem;
+        border-top: 1px solid var(--border);
+        max-width: var(--measure);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .evidence-explanation-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-muted);
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .evidence-explanation p {
+        margin: 0;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
       /* Fullscreen dialog */
       dialog.lightbox {
         width: min(96vw, 1500px);
@@ -1281,17 +1357,45 @@
         const dataEl = document.getElementById("report-data");
         const report = JSON.parse(dataEl.textContent);
 
-        const STRENGTH_LABEL = {
-          strong: "Strong",
-          "worth-exploring": "Worth exploring",
-          speculative: "Speculative",
+        const STRENGTH_META = {
+          strong: {
+            label: "Strong",
+            description:
+              "High-conviction deepening: verified callers and tests confirm complexity drops materially across active hotspots.",
+          },
+          "worth-exploring": {
+            label: "Worth exploring",
+            description:
+              "Promising structural leverage with minor trade-offs or open seam questions to settle before refactoring.",
+          },
+          speculative: {
+            label: "Speculative",
+            description:
+              "Potential simplification whose payoff depends on future churn or unverified usage patterns.",
+          },
         };
 
-        const DEP_LABEL = {
-          "in-process": "in-process",
-          "local-substitutable": "local-substitutable",
-          "remote-owned": "remote-owned",
-          "true-external": "true-external",
+        const DEP_META = {
+          "in-process": {
+            label: "in-process",
+            description:
+              "Pure logic or in-memory state with no I/O. Always deepenable: merge modules and test through the new interface directly with no adapter.",
+          },
+          "local-substitutable": {
+            label: "local-substitutable",
+            description:
+              "Backed by a local stand-in (e.g., in-memory FS or PGLite). Deepen and test with the stand-in; keep the seam internal with no port at the external interface.",
+          },
+          "remote-owned": {
+            label: "remote-owned",
+            description:
+              "Your own service across a network boundary. Define a port at the seam; inject an HTTP/gRPC/queue adapter in production and an in-memory adapter in tests.",
+          },
+          "true-external": {
+            label: "true-external",
+            description:
+              "Third-party service you do not control. Inject the external dependency as a port and supply a mock adapter in tests.",
+          },
         };
 
         const DIAGRAM_LABEL = {
@@ -1356,6 +1460,111 @@
           return getComputedStyle(document.documentElement)
             .getPropertyValue(name)
             .trim();
+        }
+
+        // Shared hover / focus / tap popover for pills with a description
+        const popoverTitle = h("span", { class: "pill-popover-title" });
+        const popoverText = h("span");
+        const popoverEl = h(
+          "div",
+          { class: "pill-popover", role: "tooltip", "aria-hidden": "true" },
+          popoverTitle,
+          popoverText,
+        );
+        document.body.appendChild(popoverEl);
+        let pinnedAnchor = null;
+
+        function positionPopover(anchor) {
+          const rect = anchor.getBoundingClientRect();
+          const pad = 12;
+          popoverEl.style.left = "0px";
+          popoverEl.style.top = "0px";
+          const pw = popoverEl.offsetWidth || 300;
+          const ph = popoverEl.offsetHeight || 72;
+
+          let left = rect.left + rect.width / 2 - pw / 2;
+          left = Math.max(pad, Math.min(window.innerWidth - pw - pad, left));
+          let top = rect.bottom + 8;
+          if (top + ph + pad > window.innerHeight && rect.top - ph - 8 > pad) {
+            top = rect.top - ph - 8;
+          }
+          popoverEl.style.left = `${Math.round(left)}px`;
+          popoverEl.style.top = `${Math.round(top)}px`;
+        }
+
+        function showPopover(anchor, title, description) {
+          popoverTitle.textContent = title;
+          popoverText.textContent = description;
+          popoverEl.setAttribute("aria-hidden", "false");
+          positionPopover(anchor);
+          popoverEl.classList.add("visible");
+        }
+
+        function hidePopover(force = false) {
+          if (pinnedAnchor && !force) return;
+          pinnedAnchor = null;
+          popoverEl.classList.remove("visible");
+          popoverEl.setAttribute("aria-hidden", "true");
+        }
+
+        document.addEventListener("pointerdown", (e) => {
+          if (pinnedAnchor && !pinnedAnchor.contains(e.target)) {
+            hidePopover(true);
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") hidePopover(true);
+        });
+        window.addEventListener("scroll", () => hidePopover(true), { passive: true });
+
+        function renderBadge({ label, className, description }) {
+          if (!description) {
+            return h("span", { class: `badge ${className}` }, label);
+          }
+          const el = h(
+            "span",
+            {
+              class: `badge ${className} has-tip`,
+              tabindex: "0",
+              "aria-label": `${label}: ${description}`,
+              onPointerenter: (e) => {
+                if (e.pointerType === "touch") return;
+                showPopover(e.currentTarget, label, description);
+              },
+              onPointerleave: () => hidePopover(false),
+              onFocus: (e) => showPopover(e.currentTarget, label, description),
+              onBlur: () => hidePopover(true),
+              onClick: (e) => {
+                e.stopPropagation();
+                if (pinnedAnchor === e.currentTarget) {
+                  hidePopover(true);
+                } else {
+                  pinnedAnchor = e.currentTarget;
+                  showPopover(e.currentTarget, label, description);
+                }
+              },
+            },
+            label,
+          );
+          return el;
+        }
+
+        function renderStrengthBadge(strength) {
+          const meta = STRENGTH_META[strength] || { label: strength };
+          return renderBadge({
+            label: meta.label,
+            className: `badge-${strength}`,
+            description: meta.description,
+          });
+        }
+
+        function renderDependencyBadge(depCategory) {
+          const meta = DEP_META[depCategory] || { label: depCategory };
+          return renderBadge({
+            label: meta.label,
+            className: "badge-dep",
+            description: meta.description,
+          });
         }
 
         // Theme management
@@ -2876,13 +3085,8 @@
               "div",
               { class: "candidate-meta" },
               h("span", { class: "candidate-rank" }, rank),
-              h(
-                "span",
-                { class: `badge badge-${candidate.strength}` },
-                STRENGTH_LABEL[candidate.strength] || candidate.strength,
-              ),
-              h("span", { class: "badge badge-dep" }, DEP_LABEL[candidate.dependencyCategory]),
-              h("span", { class: "badge badge-dep" }, DIAGRAM_LABEL[candidate.diagram.type]),
+              renderStrengthBadge(candidate.strength),
+              renderDependencyBadge(candidate.dependencyCategory),
             ),
             h("h2", { class: "candidate-title" }, candidate.title),
             h(
@@ -2902,6 +3106,13 @@
 
           const diagramStage = buildDiagramStage(candidate);
 
+          const explanationBlocks = ev.explanation
+            ? ev.explanation
+                .split(/\n{2,}/)
+                .map((p) => p.trim())
+                .filter(Boolean)
+            : [];
+
           const evidenceBody = h(
             "div",
             { class: "evidence-body" },
@@ -2915,6 +3126,14 @@
               : null,
             ev.testingSeam
               ? h("p", { class: "evidence-note" }, h("strong", null, "Testing seam"), ev.testingSeam)
+              : null,
+            explanationBlocks.length > 0
+              ? h(
+                  "div",
+                  { class: "evidence-explanation" },
+                  h("p", { class: "evidence-explanation-label" }, "Explanation"),
+                  explanationBlocks.map((para) => h("p", null, para)),
+                )
               : null,
           );
 
@@ -3029,7 +3248,6 @@
                   h("th", null, "Candidate"),
                   h("th", null, "Conviction"),
                   h("th", null, "Dependency"),
-                  h("th", null, "View"),
                   h("th", { class: "num" }, "Files"),
                 ),
               ),
@@ -3046,17 +3264,8 @@
                       { class: "cand-link" },
                       h("a", { href: `#candidate-${c.id}` }, c.title),
                     ),
-                    h(
-                      "td",
-                      null,
-                      h(
-                        "span",
-                        { class: `badge badge-${c.strength}` },
-                        STRENGTH_LABEL[c.strength] || c.strength,
-                      ),
-                    ),
-                    h("td", null, h("span", { class: "badge badge-dep" }, DEP_LABEL[c.dependencyCategory])),
-                    h("td", null, DIAGRAM_LABEL[c.diagram.type]),
+                    h("td", null, renderStrengthBadge(c.strength)),
+                    h("td", null, renderDependencyBadge(c.dependencyCategory)),
                     h("td", { class: "num" }, String(c.evidence.files.length)),
                   ),
                 ),

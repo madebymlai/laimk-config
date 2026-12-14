@@ -40,7 +40,8 @@ If validation exits non-zero, fix the reported paths and rerun. Open the printed
       "evidence": {
         "files": ["relative/path/to/file.ts"],
         "callers": "Optional: verified callers and call-site count.",
-        "testingSeam": "Optional: how the deepened module is tested across its seam."
+        "testingSeam": "Optional: how the deepened module is tested across its seam.",
+        "explanation": "Optional: free-form rationale, edge cases checked, or migration caveats (blank lines start new paragraphs)."
       },
       "diagram": {
         "type": "graph | layers | mass | sequence",

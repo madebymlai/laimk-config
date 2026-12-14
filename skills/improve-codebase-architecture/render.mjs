@@ -456,6 +456,14 @@ export function validateReport(data) {
             `${cPath}.evidence.testingSeam: must be a non-empty string when provided`,
           );
         }
+        if (
+          candidate.evidence.explanation !== undefined &&
+          !isNonEmptyString(candidate.evidence.explanation)
+        ) {
+          errors.push(
+            `${cPath}.evidence.explanation: must be a non-empty string when provided`,
+          );
+        }
       }
 
       validateDiagram(candidate.diagram, `${cPath}.diagram`, errors);
