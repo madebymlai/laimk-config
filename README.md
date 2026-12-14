@@ -3,8 +3,8 @@
 Personal dotfiles and harness configuration for **Claude Code**, **Antigravity**, and **Pi** (plus **Beads** for multi-window slicing).
 
 Companion repositories:
-- [uSkills](https://github.com/madebymlai/uSkills) — portable skills (`shape`, `bake`, `tdd`, `diagnosing-bugs`, `prototype`, `handoff`, `improve-codebase-architecture`, `writing-for-agents`) and subagents (`scout`, `designer`, `worker`, `reviewer`, `researcher`) packaged for Antigravity, Claude Code, and Pi.
-- [laimk-teach](https://github.com/madebymlai/laimk-teach) — single-subject Obsidian study vaults taught by the same three agents.
+- [uSkills](https://github.com/madebymlai/uSkills): portable skills (`shape`, `bake`, `tdd`, `diagnosing-bugs`, `prototype`, `handoff`, `improve-codebase-architecture`, `writing-for-agents`) and subagents (`scout`, `designer`, `worker`, `reviewer`, `researcher`) packaged for Antigravity, Claude Code, and Pi.
+- [laimk-teach](https://github.com/madebymlai/laimk-teach): single-subject Obsidian study vaults taught by the same three agents.
 
 ## Layout
 
