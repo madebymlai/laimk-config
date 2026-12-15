@@ -31,9 +31,6 @@
   "syncClaudeAiSkills": false,
   "syncClaudeAiPlugins": false,
   "workflowKeywordTriggerEnabled": false,
-  "enabledPlugins": {
-    "uskills@uskills": true
-  },
   "outputStyle": "Concise",
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,

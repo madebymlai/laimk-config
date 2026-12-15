@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,7 @@ class GlobalInstallerTests(unittest.TestCase):
         bin_dir.mkdir(exist_ok=True)
         log = self.directory / "agy.log"
         stub = bin_dir / "agy"
-        emits = "".join(f"printf '%s\\n' {json.dumps(line)}\n" for line in stdout_lines)
+        emits = "".join(f"printf '%s\\n' {shlex.quote(line)}\n" for line in stdout_lines)
         stub.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> {log}\n{emits}")
         stub.chmod(0o755)
         return {"PATH": f"{bin_dir}:{os.environ['PATH']}"}, log
@@ -276,6 +277,15 @@ class GlobalInstallerTests(unittest.TestCase):
         self.assertIn(str(local_uskills.resolve()), pi["packages"])
         self.assertNotIn("git:github.com/madebymlai/uSkills", pi["packages"])
 
+        # Switching back to GitHub with `uskills` alone replaces the local Pi path cleanly.
+        extra_env, agy_log = self.make_agy_stub()
+        back = self.run_installer("uskills", extra_env=extra_env)
+        self.assertEqual(back.returncode, 0, back.stdout + back.stderr)
+        pi_after = json.loads(self.pi_settings.read_text())
+        self.assertIn("git:github.com/madebymlai/uSkills", pi_after["packages"])
+        self.assertNotIn(str(local_uskills.resolve()), pi_after["packages"])
+        self.assertEqual(agy_log.read_text().strip(), "plugin install https://github.com/madebymlai/uSkills")
+
     def test_dry_run_makes_no_filesystem_changes(self):
         extra_env, agy_log = self.make_agy_stub()
         result = self.run_installer("--dry-run", extra_env=extra_env)
@@ -296,7 +306,7 @@ class GlobalInstallerTests(unittest.TestCase):
         local_uskills = self.directory / "uSkills"
         local_uskills.mkdir()
         (self.ag_config / "plugins" / "uskills").mkdir(parents=True)
-        ag_result = self.run_installer("antigravity", "--uskills-dir", str(local_uskills))
+        ag_result = self.run_installer("uskills", "--uskills-dir", str(local_uskills))
         self.assertNotEqual(ag_result.returncode, 0)
         self.assertIn("not a symlink", ag_result.stdout + ag_result.stderr)
 
@@ -310,14 +320,21 @@ class GlobalInstallerTests(unittest.TestCase):
         self.assertEqual(prime.read_text(), "custom")
 
 
-    def test_streams_subprocess_output_and_emits_log_per_step(self):
-        extra_env, _ = self.make_agy_stub(stdout_lines=("fetching uSkills...", "plugin ready"))
-        result = self.run_installer("antigravity", "pi", extra_env=extra_env)
+    def test_wraps_subprocess_output_out_of_info_and_exposes_in_verbose(self):
+        extra_env, _ = self.make_agy_stub(stdout_lines=("  ✔ skills : 8 installed", "plugin ready"))
+        result = self.run_installer("uskills", "pi", extra_env=extra_env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[antigravity:agy] fetching uSkills...", result.stdout)
-        self.assertIn("[antigravity:agy] plugin ready", result.stdout)
+        self.assertIn("[uskills]     run          agy plugin install https://github.com/madebymlai/uSkills", result.stdout)
+        self.assertIn("[uskills]     installed    ~/.gemini/config/plugins/uskills", result.stdout)
+        self.assertNotIn("✔ skills", result.stdout)
         self.assertIn("~/.pi/agent/extensions/powerline-footer", result.stdout)
         self.assertIn("~/.pi/agent/themes/github-dark-default.json", result.stdout)
+
+        # Verbose mode surfaces wrapped subprocess output at DEBUG level.
+        verbose = self.run_installer("uskills", "-v", extra_env=extra_env)
+        self.assertEqual(verbose.returncode, 0, verbose.stdout + verbose.stderr)
+        self.assertIn("DEBUG", verbose.stdout)
+        self.assertIn("✔ skills : 8 installed", verbose.stdout)
 
         # Second run still logs each Pi symlink as an individual INFO record.
         again = self.run_installer("pi")

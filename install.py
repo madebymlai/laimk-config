@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, deque
+from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
 import json
@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any, Callable
 
 try:
@@ -35,8 +36,9 @@ REPO_ROOT = Path(__file__).resolve().parent
 DEFAULT_USKILLS_REPO = "https://github.com/madebymlai/uSkills"
 DEFAULT_USKILLS_GITHUB_SLUG = "madebymlai/uSkills"
 DEFAULT_USKILLS_PI_GIT = "git:github.com/madebymlai/uSkills"
-ALL_TARGETS = ("claude", "antigravity", "pi", "beads")
+ALL_TARGETS = ("claude", "antigravity", "pi", "beads", "uskills")
 STATUSLINE_TARGETS = ("claude", "antigravity")
+LOG_PACE_SECONDS = 0.06
 
 
 class InstallError(RuntimeError):
@@ -76,6 +78,7 @@ class InstallOptions:
     uskills_repo: str
     dry_run: bool
     verbosity: int  # -1 quiet, 0 normal, 1 verbose
+    pace_seconds: float = 0.0
 
 
 @dataclass
@@ -111,9 +114,10 @@ LEVEL_STYLE: dict[int, str] = {
 class RichStreamHandler(logging.Handler):
     """Emit each Python log record as a single flushed Rich line without table wrapping."""
 
-    def __init__(self, console: Any) -> None:
+    def __init__(self, console: Any, pace_seconds: float = 0.0) -> None:
         super().__init__()
         self.console = console
+        self.pace_seconds = pace_seconds
         self.setFormatter(logging.Formatter("%(asctime)s", datefmt="%H:%M:%S"))
 
     def emit(self, record: logging.LogRecord) -> None:
@@ -128,11 +132,26 @@ class RichStreamHandler(logging.Handler):
                 crop=False,
             )
             self.console.file.flush()
+            if self.pace_seconds > 0 and getattr(record, "pace", True):
+                time.sleep(self.pace_seconds)
         except Exception:
             self.handleError(record)
 
 
-def configure_logging(verbosity: int) -> tuple[logging.Logger, bool]:
+class PacedStreamHandler(logging.StreamHandler):
+    """Plain StreamHandler with optional per-record pacing for interactive terminals."""
+
+    def __init__(self, stream: Any, pace_seconds: float = 0.0) -> None:
+        super().__init__(stream)
+        self.pace_seconds = pace_seconds
+
+    def emit(self, record: logging.LogRecord) -> None:
+        super().emit(record)
+        if self.pace_seconds > 0 and getattr(record, "pace", True):
+            time.sleep(self.pace_seconds)
+
+
+def configure_logging(verbosity: int, pace_seconds: float = 0.0) -> tuple[logging.Logger, bool]:
     level = logging.WARNING if verbosity < 0 else logging.DEBUG if verbosity > 0 else logging.INFO
     logger = logging.getLogger("laimk-config")
     logger.setLevel(level)
@@ -142,9 +161,9 @@ def configure_logging(verbosity: int) -> tuple[logging.Logger, bool]:
     use_rich = HAS_RICH and sys.stdout.isatty()
     if use_rich:
         console = Console(stderr=False, highlight=False, soft_wrap=True)
-        handler: logging.Handler = RichStreamHandler(console)
+        handler: logging.Handler = RichStreamHandler(console, pace_seconds=pace_seconds)
     else:
-        handler = logging.StreamHandler(sys.stdout)
+        handler = PacedStreamHandler(sys.stdout, pace_seconds=pace_seconds)
         handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S"))
 
     handler.setLevel(level)
@@ -188,34 +207,27 @@ def log_step(
     logger.log(level, "%s %s %s", scope_tag(scope), badge, styled(detail))
 
 
-def run_streamed_command(
+def run_wrapped_command(
     cmd: list[str],
     *,
     scope: str,
     tool_label: str,
+    display_cmd: str,
     logger: logging.Logger,
 ) -> None:
-    rendered_cmd = " ".join(shlex.quote(arg) for arg in cmd)
-    logger.info("%s %s %s", scope_tag(scope), styled(f"{'run':<12}", "blue"), styled(rendered_cmd))
-    tail: deque[str] = deque(maxlen=20)
-    with subprocess.Popen(
+    logger.info("%s %s %s", scope_tag(scope), styled(f"{'run':<12}", "blue"), styled(display_cmd))
+    result = subprocess.run(
         cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        bufsize=1,
-    ) as proc:
-        assert proc.stdout is not None
-        for raw_line in proc.stdout:
-            line = raw_line.rstrip("\r\n")
-            if not line:
-                continue
-            tail.append(line)
-            logger.info("%s %s", scope_tag(f"{scope}:{tool_label}", "dim"), styled(line))
-        returncode = proc.wait()
-    if returncode != 0:
-        detail = "\n".join(tail) or f"exit status {returncode}"
-        raise InstallError(f"{tool_label} failed ({returncode}): {detail}")
+    )
+    lines = [line.rstrip("\r\n") for line in (result.stdout or "").splitlines() if line.strip()]
+    for line in lines:
+        logger.debug("%s %s", scope_tag(f"{scope}:{tool_label}", "dim"), styled(line), extra={"pace": False})
+    if result.returncode != 0:
+        detail = "\n".join(lines[-20:]) or f"exit status {result.returncode}"
+        raise InstallError(f"{tool_label} failed ({result.returncode}): {detail}")
 
 
 def deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
@@ -340,6 +352,12 @@ def load_template(repo_root: Path, relative_path: str) -> dict[str, Any]:
     return read_json_object(repo_root / relative_path)
 
 
+def is_uskills_pi_package(pkg: str, uskills_pkg: str) -> bool:
+    if pkg in (DEFAULT_USKILLS_PI_GIT, uskills_pkg):
+        return True
+    return Path(pkg).name.lower() == "uskills"
+
+
 def install_claude(
     options: InstallOptions,
     logger: logging.Logger,
@@ -366,21 +384,10 @@ def install_claude(
         return
 
     ours = load_template(options.repo_root, "claude/settings.json")
-    if options.uskills_dir is not None:
-        marketplace = {"uskills": {"source": {"source": "directory", "path": str(options.uskills_dir)}}}
-    else:
-        marketplace = {"uskills": {"source": {"source": "github", "repo": DEFAULT_USKILLS_GITHUB_SLUG}}}
 
     def transform(current: dict[str, Any]) -> dict[str, Any]:
         merged = deep_merge(current, ours)
         merged["statusLine"] = statusline
-        marketplaces = dict(merged.get("extraKnownMarketplaces") or {})
-        marketplaces.update(marketplace)
-        marketplaces.pop("laimk-config", None)
-        merged["extraKnownMarketplaces"] = marketplaces
-        enabled = dict(merged.get("enabledPlugins") or {})
-        enabled.pop("laimk@laimk-config", None)
-        merged["enabledPlugins"] = enabled
         return merged
 
     merge_json_file(
@@ -401,8 +408,7 @@ def install_antigravity(
 ) -> None:
     scope = "antigravity"
     cli_settings_path = options.home / ".gemini" / "antigravity-cli" / "settings.json"
-    config_dir = options.home / ".gemini" / "config"
-    app_config_path = config_dir / "config.json"
+    app_config_path = options.home / ".gemini" / "config" / "config.json"
     statusline = {
         "type": "command",
         "command": statusline_command(options.repo_root, "Antigravity"),
@@ -444,59 +450,15 @@ def install_antigravity(
     )
 
     app_template = load_template(options.repo_root, "antigravity/app-config.json")
-
-    def transform_app(current: dict[str, Any]) -> dict[str, Any]:
-        merged = deep_merge(current, app_template)
-        plugins = dict(merged.get("plugins") or {})
-        plugins.pop("laimk", None)
-        merged["plugins"] = plugins
-        return merged
-
     merge_json_file(
         app_config_path,
-        transform_app,
+        lambda current: deep_merge(current, app_template),
         scope=scope,
         mode=0o644,
         options=options,
         logger=logger,
         report=report,
     )
-
-    # Remove legacy laimk plugin symlink if it pointed at this checkout.
-    legacy_link = config_dir / "plugins" / "laimk"
-    if legacy_link.is_symlink() and os.readlink(legacy_link) == str(options.repo_root):
-        if options.dry_run:
-            log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"prune {display_path(legacy_link, options.home)}")
-        else:
-            legacy_link.unlink()
-            log_step(logger, report, scope, Outcome.PRUNED, display_path(legacy_link, options.home))
-
-    # Wire uSkills plugin: symlink USKILLS_DIR or install from GitHub via `agy`.
-    plugin_path = config_dir / "plugins" / "uskills"
-    if options.uskills_dir is not None:
-        ensure_symlink(plugin_path, options.uskills_dir, scope=scope, options=options, logger=logger, report=report)
-        return
-
-    agy = shutil.which("agy")
-    if agy is None:
-        log_step(
-            logger,
-            report,
-            scope,
-            Outcome.SKIPPED,
-            f"agy not found; install manually: agy plugin install {options.uskills_repo}",
-            level=logging.WARNING,
-        )
-        return
-
-    if options.dry_run:
-        log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"agy plugin install {options.uskills_repo}")
-        return
-
-    if plugin_path.is_symlink():
-        plugin_path.unlink()
-    run_streamed_command([agy, "plugin", "install", options.uskills_repo], scope=scope, tool_label="agy", logger=logger)
-    log_step(logger, report, scope, Outcome.INSTALLED, f"uskills plugin ({options.uskills_repo})")
 
 
 def install_pi(
@@ -534,7 +496,13 @@ def install_pi(
             npm = shutil.which("npm")
             if npm is None:
                 raise InstallError("npm is required when passing --deps")
-            run_streamed_command([npm, "install", "--prefix", str(directory)], scope=scope, tool_label="npm", logger=logger)
+            run_wrapped_command(
+                [npm, "install", "--prefix", str(directory)],
+                scope=scope,
+                tool_label="npm",
+                display_cmd=f"npm install --prefix {rel}",
+                logger=logger,
+            )
             log_step(logger, report, scope, Outcome.INSTALLED, f"npm deps ({rel})")
 
     for kind in ("extensions", "themes"):
@@ -575,15 +543,10 @@ def install_pi(
     template = load_template(options.repo_root, "pi/settings.json")
     base_packages = list(template.get("packages") or [])
     ours = {k: v for k, v in template.items() if k != "packages"}
-    uskills_pkg = str(options.uskills_dir) if options.uskills_dir is not None else DEFAULT_USKILLS_PI_GIT
 
     def transform_pi(current: dict[str, Any]) -> dict[str, Any]:
         merged = deep_merge(current, ours)
-        existing_packages = [
-            pkg for pkg in (current.get("packages") or [])
-            if pkg not in (DEFAULT_USKILLS_PI_GIT, uskills_pkg)
-        ]
-        merged["packages"] = unique_preserve(existing_packages + base_packages + [uskills_pkg])
+        merged["packages"] = unique_preserve(list(current.get("packages") or []) + base_packages)
         return merged
 
     merge_json_file(
@@ -619,11 +582,139 @@ def install_beads(
     ensure_symlink(cli_link, beads_root / "setup-bd.sh", scope=scope, options=options, logger=logger, report=report)
 
 
+def install_uskills(
+    options: InstallOptions,
+    logger: logging.Logger,
+    report: InstallReport,
+) -> None:
+    scope = "uskills"
+    if options.statusline_only:
+        log_step(logger, report, scope, Outcome.SKIPPED, "uskills has no statusline")
+        return
+
+    # 1. Claude Code marketplace + plugin enablement
+    claude_settings_path = options.claude_config_dir / "settings.json"
+    if options.uskills_dir is not None:
+        marketplace = {"uskills": {"source": {"source": "directory", "path": str(options.uskills_dir)}}}
+    else:
+        marketplace = {"uskills": {"source": {"source": "github", "repo": DEFAULT_USKILLS_GITHUB_SLUG}}}
+
+    def transform_claude_uskills(current: dict[str, Any]) -> dict[str, Any]:
+        merged = dict(current)
+        marketplaces = dict(merged.get("extraKnownMarketplaces") or {})
+        marketplaces.update(marketplace)
+        marketplaces.pop("laimk-config", None)
+        merged["extraKnownMarketplaces"] = marketplaces
+        enabled = dict(merged.get("enabledPlugins") or {})
+        enabled["uskills@uskills"] = True
+        enabled.pop("laimk@laimk-config", None)
+        merged["enabledPlugins"] = enabled
+        return merged
+
+    merge_json_file(
+        claude_settings_path,
+        transform_claude_uskills,
+        scope=scope,
+        mode=None,
+        options=options,
+        logger=logger,
+        report=report,
+    )
+
+    # 2. Antigravity plugin enablement + install/symlink
+    config_dir = options.home / ".gemini" / "config"
+    app_config_path = config_dir / "config.json"
+
+    def transform_ag_uskills(current: dict[str, Any]) -> dict[str, Any]:
+        merged = dict(current)
+        plugins = dict(merged.get("plugins") or {})
+        plugins["uskills"] = {"enabled": True}
+        plugins.pop("laimk", None)
+        merged["plugins"] = plugins
+        return merged
+
+    merge_json_file(
+        app_config_path,
+        transform_ag_uskills,
+        scope=scope,
+        mode=0o644,
+        options=options,
+        logger=logger,
+        report=report,
+    )
+
+    legacy_link = config_dir / "plugins" / "laimk"
+    if legacy_link.is_symlink() and os.readlink(legacy_link) == str(options.repo_root):
+        if options.dry_run:
+            log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"prune {display_path(legacy_link, options.home)}")
+        else:
+            legacy_link.unlink()
+            log_step(logger, report, scope, Outcome.PRUNED, display_path(legacy_link, options.home))
+
+    plugin_path = config_dir / "plugins" / "uskills"
+    if options.uskills_dir is not None:
+        ensure_symlink(plugin_path, options.uskills_dir, scope=scope, options=options, logger=logger, report=report)
+    else:
+        agy = shutil.which("agy")
+        if agy is None:
+            log_step(
+                logger,
+                report,
+                scope,
+                Outcome.SKIPPED,
+                f"agy not found; install manually: agy plugin install {options.uskills_repo}",
+                level=logging.WARNING,
+            )
+        elif options.dry_run:
+            log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"agy plugin install {options.uskills_repo}")
+        else:
+            if plugin_path.is_symlink():
+                plugin_path.unlink()
+            run_wrapped_command(
+                [agy, "plugin", "install", options.uskills_repo],
+                scope=scope,
+                tool_label="agy",
+                display_cmd=f"agy plugin install {options.uskills_repo}",
+                logger=logger,
+            )
+            log_step(
+                logger,
+                report,
+                scope,
+                Outcome.INSTALLED,
+                f"{display_path(plugin_path, options.home)} ({options.uskills_repo})",
+            )
+
+    # 3. Pi package registration
+    pi_settings_path = options.home / ".pi" / "agent" / "settings.json"
+    uskills_pkg = str(options.uskills_dir) if options.uskills_dir is not None else DEFAULT_USKILLS_PI_GIT
+
+    def transform_pi_uskills(current: dict[str, Any]) -> dict[str, Any]:
+        merged = dict(current)
+        existing_packages = [
+            pkg for pkg in (current.get("packages") or [])
+            if not is_uskills_pi_package(pkg, uskills_pkg)
+        ]
+        merged["packages"] = unique_preserve(existing_packages + [uskills_pkg])
+        return merged
+
+    merge_json_file(
+        pi_settings_path,
+        transform_pi_uskills,
+        scope=scope,
+        mode=0o644,
+        options=options,
+        logger=logger,
+        report=report,
+    )
+
+
 HANDLERS: dict[str, Callable[[InstallOptions, logging.Logger, InstallReport], None]] = {
     "claude": install_claude,
     "antigravity": install_antigravity,
     "pi": install_pi,
     "beads": install_beads,
+    "uskills": install_uskills,
 }
 
 
@@ -637,7 +728,7 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
         nargs="*",
         choices=[*ALL_TARGETS, "all"],
         metavar="TARGET",
-        help="Targets to install (claude, antigravity, pi, beads, all). Defaults to all.",
+        help="Targets to install (claude, antigravity, pi, beads, uskills, all). Defaults to all.",
     )
     parser.add_argument(
         "--statusline-only",
@@ -663,6 +754,11 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
     verbosity = parser.add_mutually_exclusive_group()
     verbosity.add_argument("-v", "--verbose", action="store_true", help="Enable verbose debug logs.")
     verbosity.add_argument("-q", "--quiet", action="store_true", help="Only print warnings and errors.")
+    parser.add_argument(
+        "--no-pace",
+        action="store_true",
+        help="Disable interactive per-log sleep pacing.",
+    )
 
     args = parser.parse_args(argv)
 
@@ -683,7 +779,9 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
     home = Path(os.environ.get("HOME") or Path.home()).resolve()
     claude_dir_env = os.environ.get("CLAUDE_CONFIG_DIR")
     claude_config_dir = Path(claude_dir_env).expanduser() if claude_dir_env else home / ".claude"
+    interactive = sys.stdout.isatty() and not os.environ.get("CI")
     verbosity_level = -1 if args.quiet else 1 if args.verbose else 0
+    pace_seconds = LOG_PACE_SECONDS if (interactive and verbosity_level >= 0 and not args.no_pace) else 0.0
 
     return InstallOptions(
         repo_root=REPO_ROOT,
@@ -696,12 +794,13 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
         uskills_repo=os.environ.get("USKILLS_REPO") or DEFAULT_USKILLS_REPO,
         dry_run=args.dry_run,
         verbosity=verbosity_level,
+        pace_seconds=pace_seconds,
     )
 
 
 def run(options: InstallOptions) -> InstallReport:
     global _USE_RICH
-    logger, _USE_RICH = configure_logging(options.verbosity)
+    logger, _USE_RICH = configure_logging(options.verbosity, pace_seconds=options.pace_seconds)
     report = InstallReport()
 
     mode = "dry-run" if options.dry_run else "statusline-only" if options.statusline_only else "install"

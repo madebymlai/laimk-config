@@ -21,6 +21,7 @@ Common flags:
 ```sh
 ./install.py --dry-run                      # preview changes without writing
 ./install.py claude pi                      # install or update specific targets only
+./install.py uskills                        # install or refresh μSkills across all harnesses
 ./install.py --statusline-only              # status line only (Claude Code & Antigravity)
 ./install.py --deps                         # also run npm install for Pi and its extensions
 ./install.py --uskills-dir ~/git/uSkills    # link local μSkills checkout for live editing

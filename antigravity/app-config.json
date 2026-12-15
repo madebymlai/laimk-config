@@ -6,9 +6,6 @@
     "enableTerminalSandbox": false
   },
   "plugins": {
-    "uskills": {
-      "enabled": true
-    },
     "swarm": {
       "enabled": false
     }
