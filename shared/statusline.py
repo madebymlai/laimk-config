@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Antigravity CLI status-line JSON stdin → one Catppuccin Mocha Powerline row."""
+"""Claude Code / Antigravity JSON stdin -> one Catppuccin Mocha Powerline row."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -74,7 +75,7 @@ def project_label(data):
     try:
         result = subprocess.run(
             ["git", "-C", directory, "symbolic-ref", "--quiet", "--short", "HEAD"],
-            capture_output=True, text=True, timeout=.5,
+            capture_output=True, text=True, timeout=0.5,
         )
         branch = result.stdout.strip() if result.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):
@@ -82,7 +83,7 @@ def project_label(data):
     return f"{name}  {branch}" if branch else name
 
 
-def render(data):
+def render(data, default_name="Claude"):
     try:
         width = max(0, int(data.get("terminal_width") or os.environ.get("COLUMNS", "80")) - 4)
     except (TypeError, ValueError):
@@ -101,10 +102,10 @@ def render(data):
     bar = "▰" * filled + "▱" * (10 - filled) if known else "░" * 10
     label = tokens(used) if known else "?"
     model = data.get("model") or {}
-    name = clean(model.get("display_name") or model.get("id") or "Antigravity")
-    effort = clean(model.get("effort") or "")
+    name = clean(model.get("display_name") or model.get("id") or default_name)
+    effort = clean((data.get("effort") or {}).get("level") or model.get("effort") or "")
     # Labels such as "Gemini 4 Hydrogen (XHigh)" already name their effort.
-    if effort.lower() in name.lower():
+    if effort and effort.lower() in name.lower():
         effort = ""
     parts = [
         (f"{name} {effort}".strip(), BASE, MAUVE),
@@ -125,5 +126,12 @@ def render(data):
     return line + "\x1b[0m"
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Render a Catppuccin Mocha Powerline status row.")
+    parser.add_argument("--default-name", default="Claude", help="Fallback label when model name is absent.")
+    args = parser.parse_args(argv)
+    print(render(json.load(sys.stdin), default_name=args.default_name))
+
+
 if __name__ == "__main__":
-    print(render(json.load(sys.stdin)))
+    main()

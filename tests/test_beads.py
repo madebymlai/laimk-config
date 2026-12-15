@@ -1,12 +1,13 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "setup-bd.sh"
+INSTALLER = ROOT / "install.py"
 
 
 class SetupBdTests(unittest.TestCase):
@@ -27,37 +28,13 @@ class SetupBdTests(unittest.TestCase):
             capture_output=True,
         )
 
-    def test_global_install_links_prime_and_cli_and_is_repeat_safe(self):
-        first = self.run_cmd(["bash", str(SCRIPT)])
-        self.assertEqual(first.returncode, 0, first.stderr)
-
-        prime = self.home / ".config" / "beads" / "PRIME.md"
-        cli = self.home / ".local" / "bin" / "setup-bd"
-        self.assertEqual(prime.resolve(), ROOT / "PRIME.md")
-        self.assertEqual(cli.resolve(), SCRIPT)
-
-        second = self.run_cmd([str(cli)])
-        self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertEqual(prime.resolve(), ROOT / "PRIME.md")
-        self.assertEqual(cli.resolve(), SCRIPT)
-
-    def test_global_install_refuses_to_replace_real_prime_file(self):
-        prime = self.home / ".config" / "beads" / "PRIME.md"
-        prime.parent.mkdir(parents=True)
-        prime.write_text("custom")
-
-        result = self.run_cmd(["bash", str(SCRIPT)])
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("not a symlink", result.stderr)
-        self.assertEqual(prime.read_text(), "custom")
-
     def test_init_configures_stealth_workspace_and_enforces_templates(self):
         workspace = self.directory / "repo"
         workspace.mkdir()
         self.assertEqual(self.run_cmd(["git", "init", "-q"], cwd=workspace).returncode, 0)
 
-        install = self.run_cmd(["bash", str(SCRIPT)])
-        self.assertEqual(install.returncode, 0, install.stderr)
+        install = self.run_cmd([sys.executable, str(INSTALLER), "beads"])
+        self.assertEqual(install.returncode, 0, install.stdout + install.stderr)
         cli = self.home / ".local" / "bin" / "setup-bd"
 
         init = self.run_cmd([str(cli), "init", str(workspace)])

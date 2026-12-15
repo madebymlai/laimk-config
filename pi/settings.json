@@ -1,0 +1,19 @@
+{
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.2-astra",
+  "defaultThinkingLevel": "high",
+  "theme": "github-dark-default",
+  "defaultProjectTrust": "always",
+  "defaultTools": [
+    "+codemode"
+  ],
+  "enabledModels": [
+    "deepseek/deepseek-flash",
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.2-astra"
+  ],
+  "packages": [
+    "npm:pi-better-render",
+    "npm:pi-goal"
+  ]
+}

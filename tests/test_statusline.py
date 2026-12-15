@@ -9,6 +9,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+STATUSLINE = ROOT / "shared" / "statusline.py"
 SGR = re.compile(r"\x1b\[[0-9;]*m")
 
 
@@ -18,8 +19,8 @@ class StatusLineTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
         self.env = {**os.environ, "COLUMNS": "120", "COLORTERM": "truecolor"}
-        # Documented Claude payload: 10k fresh + 20k written + 50k read = 80k
-        # context input. Output is separate; occupancy is 80k / 200k = 40%.
+        # Documented payload: 10k fresh + 20k written + 50k read = 80k context input.
+        # Output is separate; occupancy is 80k / 200k = 40%.
         self.data = {
             "model": {"display_name": "Opus 5.5", "id": "claude-opus-5-5"},
             "effort": {"level": "high"},
@@ -37,11 +38,16 @@ class StatusLineTests(unittest.TestCase):
             },
         }
 
-    def render(self, data=None, columns=120):
+    def render(self, data=None, columns=120, default_name=None):
+        cmd = [sys.executable, str(STATUSLINE)]
+        if default_name is not None:
+            cmd.extend(["--default-name", default_name])
         result = subprocess.run(
-            [sys.executable, str(ROOT / "statusline.py")],
+            cmd,
             input=json.dumps(self.data if data is None else data),
-            text=True, capture_output=True, cwd=self.directory,
+            text=True,
+            capture_output=True,
+            cwd=self.directory,
             env={**self.env, "COLUMNS": str(columns)},
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -49,7 +55,8 @@ class StatusLineTests(unittest.TestCase):
         return result.stdout
 
     def test_model_effort_current_tokens_and_input_only_occupancy(self):
-        line = self.render()
+        # Claude payload shape: effort.level
+        line = self.render(default_name="Claude")
         self.assertEqual(
             SGR.sub("", line),
             " Opus 5.5 high  ↑80k ↓2.0k  ▰▰▰▰▱▱▱▱▱▱ 80k \n",
@@ -58,10 +65,21 @@ class StatusLineTests(unittest.TestCase):
         self.assertIn("\x1b[38;2;166;227;161m\x1b[48;2;69;71;90m", line)
         self.assertTrue(line.endswith("\x1b[0m\n"))
 
+        # Antigravity payload shape: model.effort
+        ag_data = json.loads(json.dumps(self.data))
+        ag_data.pop("effort")
+        ag_data["model"]["effort"] = "high"
+        self.assertEqual(
+            SGR.sub("", self.render(ag_data, default_name="Antigravity")),
+            " Opus 5.5 high  ↑80k ↓2.0k  ▰▰▰▰▱▱▱▱▱▱ 80k \n",
+        )
+
     def test_startup_and_missing_fields_show_green_empty_bar_and_zero(self):
         self.data["context_window"].update(
-            total_input_tokens=0, total_output_tokens=0,
-            current_usage=None, used_percentage=None,
+            total_input_tokens=0,
+            total_output_tokens=0,
+            current_usage=None,
+            used_percentage=None,
         )
         self.data.pop("effort")
         line = self.render()
@@ -71,8 +89,26 @@ class StatusLineTests(unittest.TestCase):
         )
         self.assertIn("\x1b[38;2;166;227;161m\x1b[48;2;69;71;90m", line)
         self.assertEqual(
-            SGR.sub("", self.render({})),
+            SGR.sub("", self.render({}, default_name="Claude")),
             " Claude  ↑0 ↓0  ▱▱▱▱▱▱▱▱▱▱ 0 \n",
+        )
+        self.assertEqual(
+            SGR.sub("", self.render({}, default_name="Antigravity")),
+            " Antigravity  ↑0 ↓0  ▱▱▱▱▱▱▱▱▱▱ 0 \n",
+        )
+
+    def test_effort_already_in_the_model_label_is_not_repeated(self):
+        self.data.pop("effort")
+        self.data["model"] = {"display_name": "Gemini 4 Hydrogen (XHigh)", "effort": "xhigh"}
+        line = SGR.sub("", self.render(default_name="Antigravity"))
+        self.assertTrue(line.startswith(" Gemini 4 Hydrogen (XHigh) "), line)
+        self.assertNotIn("xhigh", line)
+
+    def test_terminal_width_from_the_payload_outranks_columns(self):
+        self.data["terminal_width"] = 35
+        self.assertEqual(
+            SGR.sub("", self.render(columns=120)),
+            "Opus 5.5 high ↑80k ↓2.0k 80k\n",
         )
 
     def test_effective_capacity_scales_and_clamps_the_bar_not_warning_thresholds(self):
@@ -101,7 +137,8 @@ class StatusLineTests(unittest.TestCase):
             ]:
                 with self.subTest(capacity=capacity, used=used):
                     self.data["context_window"].update(
-                        total_input_tokens=used, context_window_size=capacity,
+                        total_input_tokens=used,
+                        context_window_size=capacity,
                     )
                     self.assertIn(
                         f"\x1b[38;2;{color}m\x1b[48;2;69;71;90m",
@@ -115,7 +152,8 @@ class StatusLineTests(unittest.TestCase):
         self.data["workspace"] = {"current_dir": str(repo), "project_dir": str(repo)}
         self.assertIn(" demo  topic ", SGR.sub("", self.render()))
         subprocess.run(
-            ["git", "-C", str(repo), "symbolic-ref", "HEAD", "refs/heads/next"], check=True,
+            ["git", "-C", str(repo), "symbolic-ref", "HEAD", "refs/heads/next"],
+            check=True,
         )
         self.assertIn(" demo  next ", SGR.sub("", self.render()))
         self.data["workspace"]["current_dir"] = str(self.directory)
@@ -134,7 +172,7 @@ class StatusLineTests(unittest.TestCase):
             with self.subTest(columns=columns):
                 line = SGR.sub("", self.render(columns=columns))
                 self.assertEqual(line.count("\n"), 1)
-                # Reserve four cells for Claude's built-in left/right margins.
+                # Reserve four cells for the CLI's left/right margins.
                 self.assertLessEqual(len(line.rstrip("\n")), max(0, columns - 4))
         self.assertEqual(
             SGR.sub("", self.render(columns=35)),

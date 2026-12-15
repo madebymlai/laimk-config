@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Node / dependencies
+node_modules/
+
+# Pi runtime and secrets
+pi/extensions/browser/.profile/
+pi/extensions/web-search/auth.json
+pi/extensions/interactive-subagents/config.json
+pi/extensions/interactive-subagents/.memory/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS / temp files
+*.log
+*.tmp
+*.swp
+.DS_Store
+.vscode/
+.idea/

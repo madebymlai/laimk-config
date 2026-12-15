@@ -1,0 +1,23 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": "accept-edits",
+  "toolPermission": "always-proceed",
+  "artifactReviewPolicy": "always-proceed",
+  "allowNonWorkspaceAccess": true,
+  "enableTerminalSandbox": false,
+  "model": "Gemini 4 Hydrogen (XHigh)",
+  "altScreenMode": "always",
+  "notifications": true,
+  "showTips": false,
+  "showFeedbackSurvey": false,
+  "permissions": {
+    "allow": [
+      "read_file(*)",
+      "write_file(*)",
+      "read_url(*)",
+      "execute_url(*)",
+      "command(*)",
+      "mcp(*)"
+    ]
+  }
+}
