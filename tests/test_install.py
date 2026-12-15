@@ -37,12 +37,13 @@ class GlobalInstallerTests(unittest.TestCase):
         self.pi_agent = self.home / ".pi" / "agent"
         self.pi_settings = self.pi_agent / "settings.json"
 
-    def make_agy_stub(self):
+    def make_agy_stub(self, stdout_lines=()):
         bin_dir = self.directory / "bin"
         bin_dir.mkdir(exist_ok=True)
         log = self.directory / "agy.log"
         stub = bin_dir / "agy"
-        stub.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> {log}\n")
+        emits = "".join(f"printf '%s\\n' {json.dumps(line)}\n" for line in stdout_lines)
+        stub.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> {log}\n{emits}")
         stub.chmod(0o755)
         return {"PATH": f"{bin_dir}:{os.environ['PATH']}"}, log
 
@@ -307,6 +308,22 @@ class GlobalInstallerTests(unittest.TestCase):
         self.assertNotEqual(beads_result.returncode, 0)
         self.assertIn("not a symlink", beads_result.stdout + beads_result.stderr)
         self.assertEqual(prime.read_text(), "custom")
+
+
+    def test_streams_subprocess_output_and_emits_log_per_step(self):
+        extra_env, _ = self.make_agy_stub(stdout_lines=("fetching uSkills...", "plugin ready"))
+        result = self.run_installer("antigravity", "pi", extra_env=extra_env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("[antigravity:agy] fetching uSkills...", result.stdout)
+        self.assertIn("[antigravity:agy] plugin ready", result.stdout)
+        self.assertIn("~/.pi/agent/extensions/powerline-footer", result.stdout)
+        self.assertIn("~/.pi/agent/themes/github-dark-default.json", result.stdout)
+
+        # Second run still logs each Pi symlink as an individual INFO record.
+        again = self.run_installer("pi")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertIn("unchanged    ~/.pi/agent/extensions/powerline-footer", again.stdout)
+        self.assertIn("unchanged    ~/.pi/agent/themes/github-dark-default.json", again.stdout)
 
 
 if __name__ == "__main__":

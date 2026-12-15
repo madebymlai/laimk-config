@@ -8,26 +8,22 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from contextlib import nullcontext
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from enum import Enum
 import json
 import logging
 import os
 from pathlib import Path
-import re
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from typing import Any, Callable
 
 try:
     from rich.console import Console
-    from rich.logging import RichHandler
     from rich.markup import escape as markup_escape
 
     HAS_RICH = True
@@ -41,10 +37,6 @@ DEFAULT_USKILLS_GITHUB_SLUG = "madebymlai/uSkills"
 DEFAULT_USKILLS_PI_GIT = "git:github.com/madebymlai/uSkills"
 ALL_TARGETS = ("claude", "antigravity", "pi", "beads")
 STATUSLINE_TARGETS = ("claude", "antigravity")
-SECTION_PACE_SECONDS = 0.08
-STEP_PACE_SECONDS = 0.045
-
-MARKUP_TAG_RE = re.compile(r"\[/?[a-zA-Z0-9_ ]+\]")
 
 
 class InstallError(RuntimeError):
@@ -84,7 +76,6 @@ class InstallOptions:
     uskills_repo: str
     dry_run: bool
     verbosity: int  # -1 quiet, 0 normal, 1 verbose
-    stream_pace: bool = False
 
 
 @dataclass
@@ -108,57 +99,71 @@ class InstallReport:
         return ", ".join(parts) if parts else "nothing to do"
 
 
-class PlainFormatter(logging.Formatter):
-    """Fallback formatter when Rich is not installed."""
+LEVEL_STYLE: dict[int, str] = {
+    logging.DEBUG: "dim",
+    logging.INFO: "cyan",
+    logging.WARNING: "yellow",
+    logging.ERROR: "bold red",
+    logging.CRITICAL: "bold red",
+}
 
-    def format(self, record: logging.LogRecord) -> str:
-        rendered = super().format(record)
-        return MARKUP_TAG_RE.sub("", rendered)
+
+class RichStreamHandler(logging.Handler):
+    """Emit each Python log record as a single flushed Rich line without table wrapping."""
+
+    def __init__(self, console: Any) -> None:
+        super().__init__()
+        self.console = console
+        self.setFormatter(logging.Formatter("%(asctime)s", datefmt="%H:%M:%S"))
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            ts = self.format(record)
+            level_style = LEVEL_STYLE.get(record.levelno, "white")
+            level_name = f"{record.levelname:<7}"
+            message = record.getMessage()
+            self.console.print(
+                f"[dim]{ts}[/dim] [{level_style}]{level_name}[/{level_style}] {message}",
+                soft_wrap=True,
+                crop=False,
+            )
+            self.console.file.flush()
+        except Exception:
+            self.handleError(record)
 
 
-def configure_logging(verbosity: int) -> tuple[logging.Logger, Any]:
+def configure_logging(verbosity: int) -> tuple[logging.Logger, bool]:
     level = logging.WARNING if verbosity < 0 else logging.DEBUG if verbosity > 0 else logging.INFO
     logger = logging.getLogger("laimk-config")
     logger.setLevel(level)
     logger.handlers.clear()
     logger.propagate = False
 
-    console: Any = None
-    if HAS_RICH:
-        console = Console(stderr=False, highlight=False)
-        handler: logging.Handler = RichHandler(
-            console=console,
-            show_time=True,
-            show_level=True,
-            show_path=False,
-            markup=True,
-            rich_tracebacks=True,
-            log_time_format="%H:%M:%S",
-        )
-        handler.setFormatter(logging.Formatter("%(message)s"))
+    use_rich = HAS_RICH and sys.stdout.isatty()
+    if use_rich:
+        console = Console(stderr=False, highlight=False, soft_wrap=True)
+        handler: logging.Handler = RichStreamHandler(console)
     else:
         handler = logging.StreamHandler(sys.stdout)
-        handler.setFormatter(PlainFormatter("%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S"))
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S"))
 
     handler.setLevel(level)
     logger.addHandler(handler)
-    return logger, console
+    return logger, use_rich
 
 
-def pace(options: InstallOptions, seconds: float) -> None:
-    if options.stream_pace and seconds > 0:
-        sys.stdout.flush()
-        time.sleep(seconds)
+_USE_RICH = False
 
 
-def status_spinner(console: Any, options: InstallOptions, message: str) -> Any:
-    if HAS_RICH and console is not None and options.stream_pace:
-        return console.status(f"[cyan]{message}[/cyan]", spinner="dots")
-    return nullcontext()
+def styled(text: str, style: str | None = None) -> str:
+    if not _USE_RICH:
+        return text
+    escaped = markup_escape(text)
+    return f"[{style}]{escaped}[/{style}]" if style else escaped
 
 
-def escape_text(text: str) -> str:
-    return markup_escape(text) if HAS_RICH else text
+def scope_tag(scope: str, style: str = "cyan") -> str:
+    return styled(f"{f'[{scope}]':<13}", style)
 
 
 def display_path(path: Path, home: Path) -> str:
@@ -172,18 +177,45 @@ def display_path(path: Path, home: Path) -> str:
 def log_step(
     logger: logging.Logger,
     report: InstallReport,
+    scope: str,
     outcome: Outcome,
     detail: str,
     *,
-    options: InstallOptions | None = None,
     level: int = logging.INFO,
 ) -> None:
     report.record(outcome)
-    style = OUTCOME_STYLE[outcome]
-    badge = f"[{style}]{outcome.value:<12}[/{style}]"
-    logger.log(level, f"  {badge} {detail}")
-    if options is not None:
-        pace(options, STEP_PACE_SECONDS)
+    badge = styled(f"{outcome.value:<12}", OUTCOME_STYLE[outcome])
+    logger.log(level, "%s %s %s", scope_tag(scope), badge, styled(detail))
+
+
+def run_streamed_command(
+    cmd: list[str],
+    *,
+    scope: str,
+    tool_label: str,
+    logger: logging.Logger,
+) -> None:
+    rendered_cmd = " ".join(shlex.quote(arg) for arg in cmd)
+    logger.info("%s %s %s", scope_tag(scope), styled(f"{'run':<12}", "blue"), styled(rendered_cmd))
+    tail: deque[str] = deque(maxlen=20)
+    with subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+    ) as proc:
+        assert proc.stdout is not None
+        for raw_line in proc.stdout:
+            line = raw_line.rstrip("\r\n")
+            if not line:
+                continue
+            tail.append(line)
+            logger.info("%s %s", scope_tag(f"{scope}:{tool_label}", "dim"), styled(line))
+        returncode = proc.wait()
+    if returncode != 0:
+        detail = "\n".join(tail) or f"exit status {returncode}"
+        raise InstallError(f"{tool_label} failed ({returncode}): {detail}")
 
 
 def deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
@@ -221,6 +253,7 @@ def merge_json_file(
     path: Path,
     transform: Callable[[dict[str, Any]], dict[str, Any]],
     *,
+    scope: str,
     mode: int | None,
     options: InstallOptions,
     logger: logging.Logger,
@@ -234,14 +267,14 @@ def merge_json_file(
 
     content_same = existing_bytes == rendered
     mode_same = mode is None or existing_mode == mode
-    label = escape_text(display_path(path, options.home))
+    label = display_path(path, options.home)
 
     if content_same and mode_same:
-        log_step(logger, report, Outcome.UNCHANGED, label, options=options)
+        log_step(logger, report, scope, Outcome.UNCHANGED, label)
         return Outcome.UNCHANGED
 
     if options.dry_run:
-        log_step(logger, report, Outcome.WOULD_CHANGE, label, options=options)
+        log_step(logger, report, scope, Outcome.WOULD_CHANGE, label)
         return Outcome.WOULD_CHANGE
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -259,7 +292,7 @@ def merge_json_file(
         tmp_path.unlink(missing_ok=True)
         raise
 
-    log_step(logger, report, Outcome.UPDATED, label, options=options)
+    log_step(logger, report, scope, Outcome.UPDATED, label)
     return Outcome.UPDATED
 
 
@@ -272,32 +305,29 @@ def ensure_symlink(
     link: Path,
     target: Path,
     *,
+    scope: str,
     options: InstallOptions,
     logger: logging.Logger,
     report: InstallReport,
-    log_unchanged: bool = True,
 ) -> Outcome:
     ensure_not_real_file(link)
     target_str = str(target)
-    label = f"{escape_text(display_path(link, options.home))} -> {escape_text(display_path(target, options.home))}"
+    link_label = display_path(link, options.home)
+    arrow_label = f"{link_label} -> {display_path(target, options.home)}"
 
     if link.is_symlink() and os.readlink(link) == target_str:
-        if log_unchanged:
-            log_step(logger, report, Outcome.UNCHANGED, escape_text(display_path(link, options.home)), options=options)
-        else:
-            report.record(Outcome.UNCHANGED)
-            logger.debug("  [dim]unchanged   [/dim] %s", escape_text(display_path(link, options.home)))
+        log_step(logger, report, scope, Outcome.UNCHANGED, link_label)
         return Outcome.UNCHANGED
 
     if options.dry_run:
-        log_step(logger, report, Outcome.WOULD_CHANGE, label, options=options)
+        log_step(logger, report, scope, Outcome.WOULD_CHANGE, arrow_label)
         return Outcome.WOULD_CHANGE
 
     link.parent.mkdir(parents=True, exist_ok=True)
     if link.is_symlink():
         link.unlink()
     link.symlink_to(target_str)
-    log_step(logger, report, Outcome.LINKED, label, options=options)
+    log_step(logger, report, scope, Outcome.LINKED, arrow_label)
     return Outcome.LINKED
 
 
@@ -314,8 +344,8 @@ def install_claude(
     options: InstallOptions,
     logger: logging.Logger,
     report: InstallReport,
-    console: Any,
 ) -> None:
+    scope = "claude"
     settings_path = options.claude_config_dir / "settings.json"
     statusline = {
         "type": "command",
@@ -327,6 +357,7 @@ def install_claude(
         merge_json_file(
             settings_path,
             lambda current: {**current, "statusLine": statusline},
+            scope=scope,
             mode=None,
             options=options,
             logger=logger,
@@ -355,6 +386,7 @@ def install_claude(
     merge_json_file(
         settings_path,
         transform,
+        scope=scope,
         mode=None,
         options=options,
         logger=logger,
@@ -366,8 +398,8 @@ def install_antigravity(
     options: InstallOptions,
     logger: logging.Logger,
     report: InstallReport,
-    console: Any,
 ) -> None:
+    scope = "antigravity"
     cli_settings_path = options.home / ".gemini" / "antigravity-cli" / "settings.json"
     config_dir = options.home / ".gemini" / "config"
     app_config_path = config_dir / "config.json"
@@ -380,6 +412,7 @@ def install_antigravity(
         merge_json_file(
             cli_settings_path,
             lambda current: {**current, "statusLine": statusline},
+            scope=scope,
             mode=0o600,
             options=options,
             logger=logger,
@@ -403,6 +436,7 @@ def install_antigravity(
     merge_json_file(
         cli_settings_path,
         transform_cli,
+        scope=scope,
         mode=0o600,
         options=options,
         logger=logger,
@@ -421,6 +455,7 @@ def install_antigravity(
     merge_json_file(
         app_config_path,
         transform_app,
+        scope=scope,
         mode=0o644,
         options=options,
         logger=logger,
@@ -431,21 +466,15 @@ def install_antigravity(
     legacy_link = config_dir / "plugins" / "laimk"
     if legacy_link.is_symlink() and os.readlink(legacy_link) == str(options.repo_root):
         if options.dry_run:
-            log_step(
-                logger,
-                report,
-                Outcome.WOULD_CHANGE,
-                f"prune {escape_text(display_path(legacy_link, options.home))}",
-                options=options,
-            )
+            log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"prune {display_path(legacy_link, options.home)}")
         else:
             legacy_link.unlink()
-            log_step(logger, report, Outcome.PRUNED, escape_text(display_path(legacy_link, options.home)), options=options)
+            log_step(logger, report, scope, Outcome.PRUNED, display_path(legacy_link, options.home))
 
     # Wire uSkills plugin: symlink USKILLS_DIR or install from GitHub via `agy`.
     plugin_path = config_dir / "plugins" / "uskills"
     if options.uskills_dir is not None:
-        ensure_symlink(plugin_path, options.uskills_dir, options=options, logger=logger, report=report)
+        ensure_symlink(plugin_path, options.uskills_dir, scope=scope, options=options, logger=logger, report=report)
         return
 
     agy = shutil.which("agy")
@@ -453,47 +482,31 @@ def install_antigravity(
         log_step(
             logger,
             report,
+            scope,
             Outcome.SKIPPED,
-            f"agy not found; install manually: agy plugin install {escape_text(options.uskills_repo)}",
-            options=options,
+            f"agy not found; install manually: agy plugin install {options.uskills_repo}",
             level=logging.WARNING,
         )
         return
 
     if options.dry_run:
-        log_step(
-            logger,
-            report,
-            Outcome.WOULD_CHANGE,
-            f"agy plugin install {escape_text(options.uskills_repo)}",
-            options=options,
-        )
+        log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"agy plugin install {options.uskills_repo}")
         return
 
     if plugin_path.is_symlink():
         plugin_path.unlink()
-    with status_spinner(console, options, f"Installing uSkills via agy ({options.uskills_repo})..."):
-        result = subprocess.run(
-            [agy, "plugin", "install", options.uskills_repo],
-            capture_output=True,
-            text=True,
-        )
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip()
-        raise InstallError(f"agy plugin install failed: {detail}")
-    if result.stdout.strip():
-        logger.debug("  agy: %s", escape_text(result.stdout.strip()))
-    log_step(logger, report, Outcome.INSTALLED, f"uskills plugin ({escape_text(options.uskills_repo)})", options=options)
+    run_streamed_command([agy, "plugin", "install", options.uskills_repo], scope=scope, tool_label="agy", logger=logger)
+    log_step(logger, report, scope, Outcome.INSTALLED, f"uskills plugin ({options.uskills_repo})")
 
 
 def install_pi(
     options: InstallOptions,
     logger: logging.Logger,
     report: InstallReport,
-    console: Any,
 ) -> None:
+    scope = "pi"
     if options.statusline_only:
-        log_step(logger, report, Outcome.SKIPPED, "pi uses the bundled powerline-footer extension", options=options)
+        log_step(logger, report, scope, Outcome.SKIPPED, "pi uses the bundled powerline-footer extension")
         return
 
     pi_root = options.repo_root / "pi"
@@ -514,19 +527,15 @@ def install_pi(
         if ext_root.is_dir():
             npm_dirs.extend(sorted(d for d in ext_root.iterdir() if d.is_dir() and (d / "package.json").is_file()))
         for directory in npm_dirs:
-            rel = escape_text(str(directory.relative_to(options.repo_root)))
+            rel = str(directory.relative_to(options.repo_root))
             if options.dry_run:
-                log_step(logger, report, Outcome.WOULD_CHANGE, f"npm install ({rel})", options=options)
+                log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"npm install ({rel})")
                 continue
             npm = shutil.which("npm")
             if npm is None:
                 raise InstallError("npm is required when passing --deps")
-            with status_spinner(console, options, f"Running npm install in {rel}..."):
-                result = subprocess.run([npm, "install", "--prefix", str(directory)], capture_output=True, text=True)
-            if result.returncode != 0:
-                detail = (result.stderr or result.stdout).strip()
-                raise InstallError(f"npm install failed in {rel}: {detail}")
-            log_step(logger, report, Outcome.INSTALLED, f"npm deps ({rel})", options=options)
+            run_streamed_command([npm, "install", "--prefix", str(directory)], scope=scope, tool_label="npm", logger=logger)
+            log_step(logger, report, scope, Outcome.INSTALLED, f"npm deps ({rel})")
 
     for kind in ("extensions", "themes"):
         src_root = pi_root / kind
@@ -536,38 +545,20 @@ def install_pi(
             for entry in sorted(dst_root.iterdir()):
                 if entry.is_symlink() and not entry.exists() and os.readlink(entry).startswith(prefix):
                     if options.dry_run:
-                        log_step(
-                            logger,
-                            report,
-                            Outcome.WOULD_CHANGE,
-                            f"prune {escape_text(display_path(entry, options.home))}",
-                            options=options,
-                        )
+                        log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"prune {display_path(entry, options.home)}")
                     else:
                         entry.unlink()
-                        log_step(logger, report, Outcome.PRUNED, escape_text(display_path(entry, options.home)), options=options)
+                        log_step(logger, report, scope, Outcome.PRUNED, display_path(entry, options.home))
 
-        unchanged_count = 0
         for src in sorted(src_root.iterdir()):
-            outcome = ensure_symlink(
+            ensure_symlink(
                 dst_root / src.name,
                 src,
+                scope=scope,
                 options=options,
                 logger=logger,
                 report=report,
-                log_unchanged=False,
             )
-            if outcome == Outcome.UNCHANGED:
-                unchanged_count += 1
-        if unchanged_count:
-            noun = "link" if unchanged_count == 1 else "links"
-            logger.info(
-                "  [dim]unchanged   [/dim] %s (%d %s)",
-                escape_text(display_path(dst_root, options.home)),
-                unchanged_count,
-                noun,
-            )
-            pace(options, STEP_PACE_SECONDS)
 
     # Prune legacy skill symlinks that pointed into this checkout (skills now come from uSkills).
     skills_dir = agent_dir / "skills"
@@ -576,16 +567,10 @@ def install_pi(
         for entry in sorted(skills_dir.iterdir()):
             if entry.is_symlink() and os.readlink(entry).startswith(legacy_prefix):
                 if options.dry_run:
-                    log_step(
-                        logger,
-                        report,
-                        Outcome.WOULD_CHANGE,
-                        f"prune {escape_text(display_path(entry, options.home))}",
-                        options=options,
-                    )
+                    log_step(logger, report, scope, Outcome.WOULD_CHANGE, f"prune {display_path(entry, options.home)}")
                 else:
                     entry.unlink()
-                    log_step(logger, report, Outcome.PRUNED, escape_text(display_path(entry, options.home)), options=options)
+                    log_step(logger, report, scope, Outcome.PRUNED, display_path(entry, options.home))
 
     template = load_template(options.repo_root, "pi/settings.json")
     base_packages = list(template.get("packages") or [])
@@ -604,6 +589,7 @@ def install_pi(
     merge_json_file(
         settings_path,
         transform_pi,
+        scope=scope,
         mode=0o644,
         options=options,
         logger=logger,
@@ -615,10 +601,10 @@ def install_beads(
     options: InstallOptions,
     logger: logging.Logger,
     report: InstallReport,
-    console: Any,
 ) -> None:
+    scope = "beads"
     if options.statusline_only:
-        log_step(logger, report, Outcome.SKIPPED, "beads has no statusline", options=options)
+        log_step(logger, report, scope, Outcome.SKIPPED, "beads has no statusline")
         return
 
     beads_root = options.repo_root / "beads"
@@ -629,11 +615,11 @@ def install_beads(
     ensure_not_real_file(prime_link)
     ensure_not_real_file(cli_link)
 
-    ensure_symlink(prime_link, beads_root / "PRIME.md", options=options, logger=logger, report=report)
-    ensure_symlink(cli_link, beads_root / "setup-bd.sh", options=options, logger=logger, report=report)
+    ensure_symlink(prime_link, beads_root / "PRIME.md", scope=scope, options=options, logger=logger, report=report)
+    ensure_symlink(cli_link, beads_root / "setup-bd.sh", scope=scope, options=options, logger=logger, report=report)
 
 
-HANDLERS: dict[str, Callable[[InstallOptions, logging.Logger, InstallReport, Any], None]] = {
+HANDLERS: dict[str, Callable[[InstallOptions, logging.Logger, InstallReport], None]] = {
     "claude": install_claude,
     "antigravity": install_antigravity,
     "pi": install_pi,
@@ -677,11 +663,6 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
     verbosity = parser.add_mutually_exclusive_group()
     verbosity.add_argument("-v", "--verbose", action="store_true", help="Enable verbose debug logs.")
     verbosity.add_argument("-q", "--quiet", action="store_true", help="Only print warnings and errors.")
-    parser.add_argument(
-        "--no-pace",
-        action="store_true",
-        help="Disable interactive line-by-line log pacing.",
-    )
 
     args = parser.parse_args(argv)
 
@@ -702,7 +683,6 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
     home = Path(os.environ.get("HOME") or Path.home()).resolve()
     claude_dir_env = os.environ.get("CLAUDE_CONFIG_DIR")
     claude_config_dir = Path(claude_dir_env).expanduser() if claude_dir_env else home / ".claude"
-    interactive = sys.stdout.isatty() and not os.environ.get("CI")
     verbosity_level = -1 if args.quiet else 1 if args.verbose else 0
 
     return InstallOptions(
@@ -716,37 +696,32 @@ def parse_args(argv: list[str] | None = None) -> InstallOptions:
         uskills_repo=os.environ.get("USKILLS_REPO") or DEFAULT_USKILLS_REPO,
         dry_run=args.dry_run,
         verbosity=verbosity_level,
-        stream_pace=interactive and verbosity_level >= 0 and not args.no_pace,
     )
 
 
 def run(options: InstallOptions) -> InstallReport:
-    logger, console = configure_logging(options.verbosity)
+    global _USE_RICH
+    logger, _USE_RICH = configure_logging(options.verbosity)
     report = InstallReport()
 
     mode = "dry-run" if options.dry_run else "statusline-only" if options.statusline_only else "install"
     uskills_label = (
-        escape_text(display_path(options.uskills_dir, options.home))
+        display_path(options.uskills_dir, options.home)
         if options.uskills_dir is not None
         else "github"
     )
     logger.info(
-        "[bold]laimk-config[/bold] · mode=[cyan]%s[/cyan] · targets=%s · uSkills=%s",
-        mode,
-        ", ".join(options.targets),
-        uskills_label,
+        "%s mode=%s targets=%s uskills=%s",
+        scope_tag("install", "bold"),
+        styled(mode, "cyan"),
+        styled(",".join(options.targets)),
+        styled(uskills_label),
     )
-    pace(options, SECTION_PACE_SECONDS)
 
-    total = len(options.targets)
-    for index, target in enumerate(options.targets, start=1):
-        logger.info("[bold cyan](%d/%d) %s[/bold cyan]", index, total, target)
-        pace(options, STEP_PACE_SECONDS)
-        HANDLERS[target](options, logger, report, console)
-        if index < total:
-            pace(options, SECTION_PACE_SECONDS)
+    for target in options.targets:
+        HANDLERS[target](options, logger, report)
 
-    logger.info("[bold green]Done:[/bold green] %s", report.summary())
+    logger.info("%s %s %s", scope_tag("install", "bold"), styled("Done:", "bold green"), styled(report.summary()))
     return report
 
 
@@ -755,10 +730,11 @@ def main(argv: list[str] | None = None) -> int:
         options = parse_args(argv)
         run(options)
     except InstallError as exc:
+        global _USE_RICH
         logger = logging.getLogger("laimk-config")
         if not logger.handlers:
-            logger, _ = configure_logging(0)
-        logger.error("[bold red]error:[/bold red] %s", escape_text(str(exc)))
+            logger, _USE_RICH = configure_logging(0)
+        logger.error("%s %s", styled("error:", "bold red"), styled(str(exc)))
         return 1
     return 0
 
